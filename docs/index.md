@@ -54,6 +54,9 @@
 
 - [Случайный линкер: раздельная оценка компонентов и HTTP на срезе Gemma](experiments/2026-11-24-random-linker-250.md)
 
+- [Генератор нагрузки Docker-сервиса](experiments/load-generator.md)
+- [Отчёт о Docker-нагрузке в bypass-режиме](experiments/2026-11-29-docker-load-bypass.md)
+
 Точка входа. Хранитель базы знаний обновляет эту страницу раз в 2 недели.
 
 ## Проект
