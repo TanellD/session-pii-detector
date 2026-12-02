@@ -88,6 +88,9 @@ python -m pip install -r data/experiments/cheap-linker-benchmark-v1-2026-11-26/r
 `cheap_linker_baselines:one_person`. Первый оставляет всё неизвестным, второй
 приписывает всё одному человеку; это диагностические ориентиры, не рабочие линкеры.
 
+Локальные кандидаты `context_rules` и `context_rules_backoff` сравниваются
+в [отчёте по #50](../experiments/2026-12-01-cheap-linker.md).
+
 Первый терминал — полный сервис на замороженном реальном NER, без нового NER:
 
 ```powershell

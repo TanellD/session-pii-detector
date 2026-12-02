@@ -114,4 +114,29 @@ python -X utf8 tools/prepare_session_corpus.py data/session-alerts-v3
 python -X utf8 -m benchmarks.eval_gold --gold data/session-alerts-v3/sessions.json --split all --output runs/session-alerts-v3-regex.json
 ```
 
-Новый reviewed baseline использует benchmarks.adapter.adapter, а не параллельную реализацию правил. Для полного baseline после подготовки нового gold: python -X utf8 tools/run_session_baselines.py --corpus data/session-alerts-v3 --output runs/session-alerts-v3-baseline --regex-only. Модельный прогон требует подготовленной модели и отдельного нового отчёта.
+### Авторская разметка v3
+
+В локальном корпусе 24 синтетические сессии, 61 сообщение. В development
+12 сессий, из них 7 положительных, 3 уверенно отрицательные и 2 без алерта
+с уточнением. В test соответствующие числа — 5, 2 и 5 из 12. Семейства
+и профили между частями разнесены. Неопределённость хранится по префиксам
+и учитывается по [протоколу метрик](../kb/metrics.md).
+
+В `author-alert-ledger.json` записаны авторские решения, обоснования и ID
+опорных спанов. Калькулятор качественных правил отдельно сверил реестр
+без расхождений. Версию, хеши, причины и результат сверки сохраняет `gold.json`.
+
+```powershell
+python -X utf8 tools/prepare_session_corpus.py data/session-alerts-v3 --with-alerts
+python -X utf8 -c "import json; from pathlib import Path; from collections import Counter; p=Path('data/session-alerts-v3'); m=json.loads((p/'manifest.json').read_text(encoding='utf-8')); g=json.loads((p/'gold.json').read_text(encoding='utf-8')); splits={s['session_id']:s['split'] for s in m['sessions']}; print(len(splits),sum(len(s['message_roles']) for s in m['sessions'])); print(Counter((splits[s['session_id']],s['status'],s['steps'][-1]['uncertainty_reason']) for s in g['sessions'])); print(g['review_status'],len(g['calculator_disagreements']))"
+```
+
+Для независимой сверки передаётся `independent-review.md` из тестовой части
+со ссылками на инструкцию и рабочую политику. Авторский реестр и gold
+передаются после фиксации ответов проверяющего. Расхождения разбираются
+по ID сессии и реплики с указанием пункта инструкции. В `test-03` отдельно
+проверьте, считать ли телефон для дежурств общим личным или служебным.
+Если сверка изменит gold, сохраните новую версию и повторите оценку.
+
+Статус `author_checked_pending_independent_review`. Данные и архив для
+проверяющего хранятся вне Git. [Оценка первого алерта](../experiments/2026-12-01-first-alert-v3.md).

@@ -1,7 +1,9 @@
 import importlib.util
 import json
+import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -49,6 +51,15 @@ class DockerLoadGeneratorTests(unittest.TestCase):
         self.assertEqual([d["session_id"] for d in short], ["a"])
         self.assertEqual([d["session_id"] for d in long], ["b"])
         self.assertEqual([d["session_id"] for d in owners], ["b"])
+
+    def test_profile_filters_shared_owner_lists(self):
+        document = {
+            "session_id": "shared",
+            "messages": [{"text": "1"}, {"text": "2"}],
+            "entities": [{"person_id": ["p1", "p2"]}],
+        }
+        profile = load.profile_matches(document, {"min_people": 2})
+        self.assertTrue(profile)
 
     def test_session_payload_keeps_message_order_and_no_text_in_report_fields(self):
         calls = []
@@ -99,11 +110,179 @@ class DockerLoadGeneratorTests(unittest.TestCase):
             [call[2]["message"]["message_id"] for call in analyze_calls], [1, 2]
         )
         self.assertEqual(stats.successful, 2)
+        self.assertEqual(stats.sessions_created, 1)
+        self.assertEqual(stats.session_create_statuses, {"201": 1})
         report_text = json.dumps(
             {"round_trip": stats.round_trip, "stages": stats.stages}
         )
         self.assertNotIn("source-a", report_text)
         self.assertNotIn("Первое синтетическое", report_text)
+
+    def test_window_stats_keep_tail_out_of_primary_metrics(self):
+        stats = load.LiveStats(window_start=100.0, deadline=110.0)
+        stats.add_analysis(5.0, {"ner": 2.0}, 200, 109.0, started_at=108.0)
+        stats.add_analysis(50.0, {"ner": 20.0}, 200, 111.0, started_at=109.5)
+        stats.add_analysis(8.0, {}, 503, 109.5, started_at=109.2)
+        stats.add_analysis(80.0, {}, 503, 112.0, started_at=111.0)
+
+        self.assertEqual(stats.window_analysis_requests, 2)
+        self.assertEqual(stats.tail_analysis_requests, 2)
+        self.assertEqual(stats.window_successful, 1)
+        self.assertEqual(stats.tail_successful, 1)
+        self.assertEqual(stats.round_trip, [5.0])
+        self.assertEqual(stats.tail_round_trip, [50.0])
+        self.assertEqual(stats.window_statuses, {"200": 1, "503": 1})
+        self.assertEqual(stats.tail_statuses, {"200": 1, "503": 1})
+        self.assertEqual(stats.analysis_in_flight_at_deadline(), 1)
+
+        stages = load.report_stages(
+            {
+                "ner": [1.0],
+                "regexp": [0.0],
+                "normalization": [0.2],
+                "linker": [0.3],
+                "risk": [0.4],
+                "analysis": [0.9],
+            },
+            {"linker_mode": "bypass"},
+        )
+        self.assertEqual(
+            set(stages), {"ner", "normalization", "linker(bypass)", "risk", "analysis"}
+        )
+
+    def test_duration_continuously_launches_beyond_repetitions(self):
+        original = load.run_session
+
+        def fake_run_session(base_url, document, profile, timeout, stats, deadline):
+            if deadline is not None and time.perf_counter() >= deadline:
+                return "", 0, 0
+            stats.task_started()
+            try:
+                time.sleep(0.025)
+                completed_at = time.perf_counter()
+                stats.add_analysis(25.0, {"ner": 1.0}, 200, completed_at)
+            finally:
+                stats.task_completed(time.perf_counter())
+            return "synthetic", 1, 200
+
+        load.run_session = fake_run_session
+        try:
+            stats = load.LiveStats()
+            workload = load.run_workload(
+                "http://unused",
+                [{"messages": [{"text": "synthetic"}]}],
+                {"name": "short"},
+                concurrency=1,
+                repetitions=1,
+                duration=0.09,
+                rps=0.0,
+                timeout=1.0,
+                stats=stats,
+            )
+        finally:
+            load.run_session = original
+
+        self.assertGreater(workload["sessions_launched"], 1)
+        self.assertGreaterEqual(workload["window_elapsed_seconds"], 0.08)
+        self.assertEqual(
+            stats.window_successful + stats.tail_successful, stats.successful
+        )
+
+    def test_duration_with_rps_continues_launching_until_deadline(self):
+        original = load.run_session
+
+        def fake_run_session(base_url, document, profile, timeout, stats, deadline):
+            if deadline is not None and time.perf_counter() >= deadline:
+                return "", 0, 0
+            stats.task_started()
+            try:
+                time.sleep(0.02)
+                completed_at = time.perf_counter()
+                stats.add_analysis(20.0, {}, 200, completed_at)
+            finally:
+                stats.task_completed(time.perf_counter())
+            return "synthetic", 1, 200
+
+        load.run_session = fake_run_session
+        try:
+            stats = load.LiveStats()
+            workload = load.run_workload(
+                "http://unused",
+                [{"messages": [{"text": "synthetic"}]}],
+                {"name": "short"},
+                concurrency=2,
+                repetitions=1,
+                duration=0.1,
+                rps=40.0,
+                timeout=1.0,
+                stats=stats,
+            )
+        finally:
+            load.run_session = original
+
+        self.assertGreater(workload["sessions_launched"], 1)
+        self.assertGreaterEqual(workload["window_elapsed_seconds"], 0.09)
+
+    def test_warmup_fails_before_measurement_on_session_error(self):
+        original = load.run_session
+
+        def failed_session(base_url, document, profile, timeout, stats, deadline=None):
+            stats.add_error("create_http_503", analysis_request=False)
+
+        with patch.object(load, "run_session", failed_session):
+            with self.assertRaisesRegex(RuntimeError, "Прогрев не прошёл"):
+                load.warmup(
+                    "http://unused",
+                    [{"messages": [{"text": "synthetic"}]}],
+                    1,
+                    1.0,
+                )
+
+    def test_session_creation_status_is_reported_separately(self):
+        original = load.http_json
+
+        def overloaded(method, url, payload=None, timeout=10.0):
+            return 503, {"error": {"code": "SESSION_CAPACITY_REACHED"}}, {}, 1.0
+
+        with patch.object(load, "http_json", overloaded):
+            window_start = time.perf_counter()
+            stats = load.LiveStats(
+                window_start=window_start, deadline=window_start + 10.0
+            )
+            load.run_session(
+                "http://unused",
+                {"messages": [{"text": "synthetic"}]},
+                {"name": "short"},
+                1.0,
+                stats,
+            )
+
+        self.assertEqual(stats.session_create_statuses, {"503": 1})
+        self.assertEqual(stats.window_session_create_statuses, {"503": 1})
+        self.assertEqual(stats.errors, {"create_http_503": 1})
+
+    def test_warmup_reports_success_outside_measurement_window(self):
+        original = load.run_session
+
+        def successful_session(
+            base_url, document, profile, timeout, stats, deadline=None
+        ):
+            stats.task_started()
+            stats.add_analysis(5.0, {}, 200)
+            stats.task_completed()
+
+        with patch.object(load, "run_session", successful_session):
+            result = load.warmup(
+                "http://unused",
+                [{"messages": [{"text": "synthetic"}]}],
+                1,
+                1.0,
+            )
+
+        self.assertEqual(result["sessions_completed"], 1)
+        self.assertEqual(result["successful_analysis_requests"], 1)
+        self.assertEqual(result["statuses"], {"200": 1})
+        self.assertTrue(result["excluded_from_window"])
 
 
 if __name__ == "__main__":

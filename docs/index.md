@@ -1,5 +1,11 @@
 # База знаний проекта
 
+- [Итог сравнения правил и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md)
+- [Раздельный подбор весов классов риска и порогов алерта](experiments/2026-12-02-joint-risk-weights.md)
+- [Раздельная калибровка порогов и отложенный test](experiments/2026-12-01-separate-thresholds-heldout.md)
+- [Сохранённая Gemma и правила на одинаковых кандидатах](experiments/2026-12-01-cached-gemma-rules-accumulation.md)
+- [Накопление на общем benchmark](experiments/2026-12-01-accumulation-common-benchmark.md)
+
 - [Docker-сервис v2: сборка, API и тайминги](api/docker-service-v2.md)
 
 - [Датасет и проверка дешёвых линкеров](data/cheap-linker-benchmark.md)
@@ -55,6 +61,8 @@
 - [Случайный линкер: раздельная оценка компонентов и HTTP на срезе Gemma](experiments/2026-11-24-random-linker-250.md)
 
 - [Генератор нагрузки Docker-сервиса](experiments/load-generator.md)
+- [Матрица Docker-нагрузки regex + GLiNER, два повтора](experiments/2026-12-02-gliner-load-matrix.md)
+- [Исчерпание лимита сессий при корректном readiness](insights/2026-12-02-load-matrix-session-capacity.md)
 - [Отчёт о Docker-нагрузке в bypass-режиме](experiments/2026-11-29-docker-load-bypass.md)
 
 Точка входа. Хранитель базы знаний обновляет эту страницу раз в 2 недели.
