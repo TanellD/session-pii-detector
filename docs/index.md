@@ -1,5 +1,11 @@
 # База знаний проекта
 
+- [Итог сравнения правил и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md)
+- [Раздельный подбор весов классов риска и порогов алерта](experiments/2026-12-02-joint-risk-weights.md)
+- [Раздельная калибровка порогов и отложенный test](experiments/2026-12-01-separate-thresholds-heldout.md)
+- [Сохранённая Gemma и правила на одинаковых кандидатах](experiments/2026-12-01-cached-gemma-rules-accumulation.md)
+- [Накопление на общем benchmark](experiments/2026-12-01-accumulation-common-benchmark.md)
+
 - [Docker-сервис v2: сборка, API и тайминги](api/docker-service-v2.md)
 
 - [Датасет и проверка дешёвых линкеров](data/cheap-linker-benchmark.md)
