@@ -1,5 +1,7 @@
 # База знаний проекта
 
+- [GigaChat array-v3: полный validation/test, скорость и сравнение с сохранённой Gemma](experiments/2026-12-03-gigachat-array-v3-full.md)
+
 - [Итог сравнения правил и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md)
 - [Раздельный подбор весов классов риска и порогов алерта](experiments/2026-12-02-joint-risk-weights.md)
 - [Раздельная калибровка порогов и отложенный test](experiments/2026-12-01-separate-thresholds-heldout.md)
