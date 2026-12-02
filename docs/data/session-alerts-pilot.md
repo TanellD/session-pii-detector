@@ -110,6 +110,9 @@ python -X utf8 tools/prepare_session_corpus.py data/session-alerts-v3
 
 Оценка извлечения нового адаптера:
 
+Текущая оценка regex-only и GLiNER + rules на v3, включая development threshold
+sweep и test-результат: [метрики адаптера v3](../experiments/2026-12-02-adapter-eval-v3.md).
+
 ```powershell
 python -X utf8 -m benchmarks.eval_gold --gold data/session-alerts-v3/sessions.json --split all --output runs/session-alerts-v3-regex.json
 ```

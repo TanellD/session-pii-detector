@@ -1,6 +1,7 @@
 # База знаний проекта
 
 - [Итог сравнения правил и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md)
+- [Качество адаптера на session-alerts-v3](experiments/2026-12-02-adapter-eval-v3.md)
 - [Раздельный подбор весов классов риска и порогов алерта](experiments/2026-12-02-joint-risk-weights.md)
 - [Раздельная калибровка порогов и отложенный test](experiments/2026-12-01-separate-thresholds-heldout.md)
 - [Сохранённая Gemma и правила на одинаковых кандидатах](experiments/2026-12-01-cached-gemma-rules-accumulation.md)

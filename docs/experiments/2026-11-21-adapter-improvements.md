@@ -1,5 +1,8 @@
 # Эксперимент: оценка адаптера на gold-наборе
 
+Исторический результат на `session-alerts-v1`. Обновлённая оценка на v3:
+[эксперимент от 2026-12-02](2026-12-02-adapter-eval-v3.md).
+
 - Дата: 2026-11-21
 - Автор: Сизова Олеся
 - Issue: задачи адаптера и набора — [#32](https://github.com/TanellD/session-pii-detector/issues/32), [#36](https://github.com/TanellD/session-pii-detector/issues/36), прогон на наборе [#33](https://github.com/TanellD/session-pii-detector/issues/33)
