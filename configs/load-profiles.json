@@ -1,0 +1,31 @@
+{
+    "profiles": {
+        "short": {
+            "name": "short",
+            "max_messages": 3,
+            "min_people": 0,
+            "description": "Короткие синтетические сессии до 3 сообщений"
+        },
+        "long": {
+            "name": "long",
+            "min_messages": 6,
+            "min_people": 0,
+            "synthetic_sessions": 16,
+            "synthetic_messages": 8,
+            "synthetic_people": 2,
+            "synthetic_facts": 4,
+            "description": "Длинные синтетические сессии от 6 сообщений"
+        },
+        "mixed": {
+            "name": "mixed",
+            "min_people": 0,
+            "description": "Всё синтетическое тестовое разбиение"
+        },
+        "multi_owner": {
+            "name": "multi_owner",
+            "min_people": 2,
+            "min_messages": 2,
+            "description": "Сессии с двумя или более синтетическими владельцами"
+        }
+    }
+}

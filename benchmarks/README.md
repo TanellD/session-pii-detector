@@ -13,16 +13,18 @@
 
 ## Gold evaluation
 
-`eval_gold` сравнивает extraction с `session-alerts-v1`; `--split` принимает
-`development`, `test` или `all`. Подбор порога выполняется только на development.
-Явный `--threshold` передаётся GLiNER; без него используется значение из
-`benchmarks/pii_smoke/config.json`.
+`eval_gold` сравнивает extraction с набором, переданным через `--gold`; `--split`
+принимает `development`, `test` или `all`. Текущая оценка адаптера на
+`session-alerts-v3` и её результаты описаны в
+[`docs/experiments/2026-12-02-adapter-eval-v3.md`](../docs/experiments/2026-12-02-adapter-eval-v3.md).
+Порог подбирается только на development. Явный `--threshold` передаётся GLiNER;
+без него используется значение из `benchmarks/pii_smoke/config.json`.
 
 ```powershell
 .\.venv-task12-locked\Scripts\python.exe -m benchmarks.eval_gold `
-	--gold data/gold_set/session-alerts-v1/sessions.json `
-	--split development --with-model --threshold 0.5 `
-	--output runs/gold-eval/dev-model-t0.5.json
+	--gold data/session-alerts-v3/sessions.json `
+	--split test --with-model --threshold 0.5 `
+	--output runs/gold-eval/session-alerts-v3-test-model-t0.5.json
 ```
 
 Опциональный `--measure-latency --latency-repeats 3` прогревает обработчик на
