@@ -1,0 +1,18 @@
+{
+  "slides": 12,
+  "notes": true,
+  "text_bounds": true,
+  "no_text_overlap": true,
+  "white_text_on_blue": true,
+  "text_colors": [
+    "252C39",
+    "0019FF",
+    "FFFFFF"
+  ],
+  "no_visible_em_dashes": true,
+  "scope_classes_match_config": true,
+  "scope_sources_sha256": "6e913e248becf4c8463c5dd46eeeba492b8b1adb886deafa702e3144c59f9c94",
+  "previous_versions_unchanged": true,
+  "evidence_unchanged": true,
+  "sources_sha256": "397c65f79f4c58e644d340c69d7b79107e6c3feadf1fec02f26c2f3d7ddc9a23"
+}

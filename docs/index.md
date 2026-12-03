@@ -1,5 +1,19 @@
 # База знаний проекта
 
+- [Актуальный запуск MVP: режимы, политики Gemma/GigaChat и ограничения](api/mvp-current.md)
+
+- [Финальная презентация MVP: PDF, PowerPoint, метрики и заметки](../deliverables/03-mvp-2026-12-04-v5/README.md)
+- [Skill: запуск и тестирование MVP](../skills/session-pii-mvp/SKILL.md)
+- [Нагрузка GLiNER на общем HF test и сравнение с Олесей](experiments/2026-12-02-hf-gliner-stress.md)
+- [Совместная принадлежность атрибута в разметке и сервисе](experiments/2026-11-21-multi-owner-contract.md)
+- [Суммарный риск по людям и неизвестным фактам](experiments/2026-11-20-runtime-risk.md)
+- [Проверка сборки HTTP-каркаса в Docker](experiments/2026-11-20-service-scaffold.md)
+- [Подготовка карточки и выпуска на Hugging Face](data/huggingface-release.md)
+- [Строгий контракт GigaChat: подбор на части validation и подтверждение](experiments/2026-12-03-gigachat-contract-ablation.md)
+- [Запуск Gemma 31B и GigaChat 3 Lightning на Runpod](api/runpod-linker-experiment.md)
+- [GigaChat: усиленная схема и контрольный прогон на validation](experiments/2026-12-02-gigachat-keyed-validation.md)
+- [Презентация MVP к 4 декабря: кейс, результаты и вклад команды](../deliverables/03-mvp-2026-12-04/README.md)
+
 - [GigaChat array-v3: полный validation/test, скорость и сравнение с сохранённой Gemma](experiments/2026-12-03-gigachat-array-v3-full.md)
 
 - [Итог сравнения правил и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md)

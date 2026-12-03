@@ -1,0 +1,419 @@
+{
+  "version": 2,
+  "date": "2026-12-03",
+  "presentation_date": "2026-12-04",
+  "dataset": {
+    "version": "session-benchmark-2400-v5",
+    "benchmark_ready": false,
+    "independent_human_review": false,
+    "annotation_source": "authored_template_spans_owners_plus_calculator",
+    "splits": {
+      "train": 1440,
+      "validation": 480,
+      "test": 480
+    }
+  },
+  "common_sessions": 443,
+  "models": {
+    "rules": {
+      "label": "Правила",
+      "pairwise": 0.0,
+      "timely": 0.9049255441008018,
+      "completed": 467,
+      "total": 480
+    },
+    "gigachat": {
+      "label": "GigaChat",
+      "pairwise": 0.9110169491525424,
+      "timely": 0.8389261744966443,
+      "completed": 467,
+      "total": 480,
+      "outcomes": {
+        "exact": 150,
+        "early": 17,
+        "late": 6,
+        "missed": 9,
+        "negative_alerts": 67
+      }
+    },
+    "gemma": {
+      "label": "Gemma 31B",
+      "pairwise": 0.9909502262443439,
+      "timely": 0.9209100758396533,
+      "completed": 443,
+      "total": 480,
+      "outcomes": {
+        "exact": 170,
+        "early": 1,
+        "late": 6,
+        "missed": 5,
+        "negative_alerts": 28
+      }
+    }
+  },
+  "gigachat": {
+    "validation": {
+      "total": 480,
+      "completed": 466,
+      "failed": 14,
+      "errors": {
+        "Unresolved cross-type overlap": 14
+      },
+      "schema": {
+        "responses": 1214,
+        "schema_valid": 1214
+      },
+      "pairwise": 0.8755555555555555,
+      "timing": {
+        "calls": 1214,
+        "fresh_calls": 1214,
+        "response_received": 1214,
+        "p50_seconds": 1.1380591999914031,
+        "p95_seconds": 2.115740499983076,
+        "p99_seconds": 3.5786453000037,
+        "quantile_method": "nearest-rank",
+        "scope": "all attempted linker HTTP calls including failed sessions; cache hits excluded",
+        "first_request_seconds": 5.581007300002966,
+        "first_request_started_at": "2026-12-02T21:16:45.566907+00:00"
+      },
+      "performance": {
+        "wall_seconds": 402.0204251999967,
+        "session_workers": 4,
+        "resumed": false,
+        "scope": "client wall time; excludes server startup; includes local processing",
+        "attempt_rps": 3.019747067318932,
+        "response_rps": 3.019747067318932,
+        "completed_sessions_per_second": 1.1591450851487828
+      }
+    },
+    "test": {
+      "total": 480,
+      "completed": 467,
+      "failed": 13,
+      "errors": {
+        "Unresolved cross-type overlap": 13
+      },
+      "schema": {
+        "responses": 1425,
+        "schema_valid": 1425
+      },
+      "pairwise": 0.9147286821705426,
+      "timing": {
+        "calls": 1425,
+        "fresh_calls": 1425,
+        "response_received": 1425,
+        "p50_seconds": 1.1021265999879688,
+        "p95_seconds": 1.8120424000080675,
+        "p99_seconds": 2.4931411999859847,
+        "quantile_method": "nearest-rank",
+        "scope": "all attempted linker HTTP calls including failed sessions; cache hits excluded",
+        "first_request_seconds": 1.1807463000004645,
+        "first_request_started_at": "2026-12-02T21:23:45.554489+00:00"
+      },
+      "performance": {
+        "wall_seconds": 428.3536907999951,
+        "session_workers": 4,
+        "resumed": false,
+        "scope": "client wall time; excludes server startup; includes local processing",
+        "attempt_rps": 3.326690140894232,
+        "response_rps": 3.326690140894232,
+        "completed_sessions_per_second": 1.0902205584544606
+      }
+    }
+  },
+  "calibration": {
+    "gigachat": {
+      "version": "gigachat-array-v3-validation-joint",
+      "person_threshold": 0.95,
+      "unknown_threshold": 0.9,
+      "weights": {
+        "address": 0.9,
+        "age": 0.1,
+        "bank_card": 1.0,
+        "email": 0.55,
+        "fi": 0.3,
+        "fio": 0.3,
+        "first_name": 0.1,
+        "fo": 0.3,
+        "geography": 0.3,
+        "individual_inn": 1.0,
+        "io": 0.3,
+        "last_name": 0.5,
+        "occupation": 0.8,
+        "organization": 0.25,
+        "passport": 1.0,
+        "patronymic": 0.1,
+        "person": 0.15,
+        "phone": 0.4,
+        "sex": 0.35,
+        "snils": 1.0
+      }
+    },
+    "gemma": {
+      "version": "common-validation-joint-cached_gemma",
+      "person_threshold": 0.85,
+      "unknown_threshold": 1.2,
+      "weights": {
+        "address": 0.65,
+        "age": 0.1,
+        "bank_card": 1.0,
+        "email": 0.75,
+        "fi": 0.3,
+        "fio": 0.3,
+        "first_name": 0.1,
+        "fo": 0.3,
+        "geography": 0.15,
+        "individual_inn": 1.0,
+        "io": 0.3,
+        "last_name": 0.6,
+        "occupation": 0.35,
+        "organization": 0.3,
+        "passport": 1.0,
+        "patronymic": 0.1,
+        "person": 0.25,
+        "phone": 0.3,
+        "sex": 0.2,
+        "snils": 1.0
+      }
+    },
+    "rules": {
+      "version": "common-validation-joint-context_rules",
+      "person_threshold": 0.8,
+      "unknown_threshold": 1.2,
+      "weights": {
+        "address": 0.8,
+        "age": 0.1,
+        "bank_card": 1.0,
+        "email": 0.7,
+        "fi": 0.3,
+        "fio": 0.3,
+        "first_name": 0.1,
+        "fo": 0.3,
+        "geography": 0.25,
+        "individual_inn": 1.0,
+        "io": 0.3,
+        "last_name": 0.55,
+        "occupation": 0.8,
+        "organization": 0.45,
+        "passport": 1.0,
+        "patronymic": 0.1,
+        "person": 0.5,
+        "phone": 0.3,
+        "sex": 0.1,
+        "snils": 1.0
+      }
+    },
+    "gigachat_validation": 466,
+    "gemma_validation": 448
+  },
+  "load_baseline": {
+    "author": "Олеся",
+    "date": "2026-12-02",
+    "source_url": "https://github.com/TanellD/session-pii-detector/blob/7ee0a9f5e0738d7fc33544d3b6605ee865072c03/docs/experiments/2026-12-02-gliner-load-matrix.md",
+    "source_sha256": "1f7f217a95a7ae3d32749e59c0d9c4bd28b15f3063508510c4db1190cab828b1",
+    "provenance": "Published Markdown table; raw run JSON not available locally",
+    "dataset": "session-alerts-v3; long uses synthetic fallback",
+    "detector": "regex + urchade/gliner_multi-v2.1, adapter v2",
+    "linker_mode": "bypass",
+    "duration_seconds": 60,
+    "warmup_sessions_per_run": 3,
+    "host": "Ryzen 5 3500U, 8 GiB RAM; Docker daemon ~3.3 GiB",
+    "reported_window_errors": 0,
+    "reported_window_timeouts": 0,
+    "runs": [
+      {
+        "profile": "short",
+        "concurrency": 1,
+        "repeat": 1,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 1046.814,
+        "tail": 1
+      },
+      {
+        "profile": "short",
+        "concurrency": 1,
+        "repeat": 2,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 1022.829,
+        "tail": 1
+      },
+      {
+        "profile": "short",
+        "concurrency": 4,
+        "repeat": 1,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 4063.521,
+        "tail": 4
+      },
+      {
+        "profile": "short",
+        "concurrency": 4,
+        "repeat": 2,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 3918.727,
+        "tail": 4
+      },
+      {
+        "profile": "short",
+        "concurrency": 8,
+        "repeat": 1,
+        "successes": 53,
+        "rps": 0.883,
+        "p95_ms": 10459.1,
+        "tail": 8
+      },
+      {
+        "profile": "short",
+        "concurrency": 8,
+        "repeat": 2,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 7996.03,
+        "tail": 8
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 1,
+        "repeat": 1,
+        "successes": 62,
+        "rps": 1.033,
+        "p95_ms": 1079.112,
+        "tail": 1
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 1,
+        "repeat": 2,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 1044.359,
+        "tail": 1
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 4,
+        "repeat": 1,
+        "successes": 65,
+        "rps": 1.083,
+        "p95_ms": 3856.37,
+        "tail": 4
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 4,
+        "repeat": 2,
+        "successes": 65,
+        "rps": 1.083,
+        "p95_ms": 3951.324,
+        "tail": 4
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 8,
+        "repeat": 1,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 8035.781,
+        "tail": 8
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 8,
+        "repeat": 2,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 7756.612,
+        "tail": 8
+      },
+      {
+        "profile": "long",
+        "concurrency": 1,
+        "repeat": 1,
+        "successes": 62,
+        "rps": 1.033,
+        "p95_ms": 1040.012,
+        "tail": 1
+      },
+      {
+        "profile": "long",
+        "concurrency": 1,
+        "repeat": 2,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 1042.698,
+        "tail": 1
+      },
+      {
+        "profile": "long",
+        "concurrency": 4,
+        "repeat": 1,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 4037.476,
+        "tail": 4
+      },
+      {
+        "profile": "long",
+        "concurrency": 4,
+        "repeat": 2,
+        "successes": 57,
+        "rps": 0.95,
+        "p95_ms": 5351.588,
+        "tail": 4
+      },
+      {
+        "profile": "long",
+        "concurrency": 8,
+        "repeat": 1,
+        "successes": 61,
+        "rps": 1.017,
+        "p95_ms": 7908.22,
+        "tail": 8
+      },
+      {
+        "profile": "long",
+        "concurrency": 8,
+        "repeat": 2,
+        "successes": 48,
+        "rps": 0.8,
+        "p95_ms": 14155.411,
+        "tail": 8
+      }
+    ]
+  },
+  "sources": [
+    {
+      "path": "C:\\Users\\данил\\Desktop\\session-pii\\outputs\\pr54-common-linker-results\\data\\experiments\\gigachat-array-v3-full-20261203\\report.json",
+      "sha256": "4e145371e9bf0958c442795bd56d47d08325991a3db94cba90c2a661ba28b7a2"
+    },
+    {
+      "path": "C:\\Users\\данил\\Desktop\\session-pii\\data\\experiments\\linker-joint-weights-test-verified-2026-12-02\\report.json",
+      "sha256": "570c344e340bcc4725385d6a045df368d2abab6c1acaf659da90b10e2b7753aa"
+    },
+    {
+      "path": "C:\\Users\\данил\\Desktop\\session-pii\\data\\experiments\\linker-calibrated-heldout-final-2026-12-01\\input-snapshot.json",
+      "sha256": "810db3f8097a20618f38db4770be7b9d6af7697abb8499ae32731110206285a1"
+    },
+    {
+      "path": "C:\\Users\\данил\\Desktop\\session-pii\\outputs\\mvp-presentation\\deliverables\\03-mvp-2026-12-04\\sources.json",
+      "sha256": "d0de5e36de7c7cd9e9d31ef332cfe91ab5cfc5b72932d4cd932cd3488a921321"
+    }
+  ],
+  "urls": {
+    "gigachat": "https://github.com/TanellD/session-pii-detector/blob/f395d16bfe51c6312c55acc8f5eef2734ad163b3/docs/experiments/2026-12-03-gigachat-array-v3-full.md",
+    "rules": "https://github.com/TanellD/session-pii-detector/blob/1974e02/docs/experiments/2026-12-02-common-linker-summary.md",
+    "caila": "https://github.com/TanellD/session-pii-detector/blob/89fb5bd1a63cf5e4c30d83c6c97c71eb27f62c84/docs/experiments/2026-12-01-caila-long-benchmark-results.md",
+    "dataset": "https://huggingface.co/datasets/tanellD/session-pii-dataset"
+  },
+  "limitations": [
+    "Synthetic templates; no independent human review",
+    "Test previously inspected; conditional successful-session metrics",
+    "Pairwise on exact matched NER mentions, gold unknown excluded",
+    "Separately calibrated policies; validation success cohorts differ",
+    "CPU bypass load and GPU linker throughput are not comparable end-to-end measurements"
+  ]
+}

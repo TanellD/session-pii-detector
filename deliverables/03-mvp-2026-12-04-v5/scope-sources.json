@@ -1,0 +1,81 @@
+{
+  "taxonomy": {
+    "taxonomy_version": "mvp-name-parts-person-age-v2",
+    "annotation_schema": "annotation-mvp-v2",
+    "classes": {
+      "first_name": "yellow",
+      "last_name": "yellow",
+      "patronymic": "yellow",
+      "sex": "yellow",
+      "age": "yellow",
+      "geography": "yellow",
+      "occupation": "yellow",
+      "organization": "yellow",
+      "phone": "orange",
+      "email": "orange",
+      "address": "orange",
+      "passport": "red",
+      "snils": "red",
+      "individual_inn": "red",
+      "bank_card": "red",
+      "person": "yellow"
+    },
+    "derived_only": [
+      "fi",
+      "io",
+      "fo",
+      "fio"
+    ],
+    "legacy_ner_mapping": {
+      "PHONE": "phone",
+      "EMAIL": "email",
+      "ADDRESS": "address",
+      "CITY": "geography",
+      "GENDER": "sex",
+      "AGE": "age",
+      "OCCUPATION": "occupation",
+      "ORGANIZATION": "organization",
+      "PASSPORT": "passport",
+      "SNILS": "snils",
+      "INN": "individual_inn",
+      "CARD": "bank_card",
+      "PERSON": "person",
+      "FIRST_NAME": "first_name",
+      "LAST_NAME": "last_name",
+      "PATRONYMIC": "patronymic"
+    },
+    "requires_semantic_split_not_rename": [
+      "FULL_NAME"
+    ],
+    "out_of_scope": [
+      "DATE_OF_BIRTH",
+      "RELATIONSHIP",
+      "SPECIAL_CATEGORY"
+    ],
+    "document_checksum": "extraction_filter",
+    "age_numeric_reference": "not_connected",
+    "ownership_version": "ownership-v2"
+  },
+  "sources": [
+    {
+      "path": "configs/annotation-classes.json",
+      "sha256": "92e8435541088b1e01f3e0414ae301e7dd0cf3e3f95d76d65993164ecfa0a1c4"
+    },
+    {
+      "path": "src/session_pii/models.py",
+      "sha256": "96b1c30bd5221cdbfdfdd1fb4165b3651314d5f4404685ebf6ee877bea01b8f1"
+    },
+    {
+      "path": "docs/data/annotation-guidelines.md",
+      "sha256": "fd05561262e37dc5963e6938c9acf8917643627f67f314d9688b63788513075d"
+    },
+    {
+      "path": "docs/api/docker-service-v2.md",
+      "sha256": "29bc72240f058e6b28420c02a680d2330242d0248345417234d966dc5a2e0fcc"
+    },
+    {
+      "path": "docs/project/problem-statement.md",
+      "sha256": "5abd92732d6fad1a83a5824b3e466eacaf8c7216255055b33e176c9fc0c50673"
+    }
+  ]
+}

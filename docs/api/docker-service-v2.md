@@ -1,6 +1,8 @@
 # Docker-сервис v2: сборка, API и тайминги
 
-Ветка `feat/docker-service-v2`, отдельный worktree `outputs/docker-service-v2`.
+Актуальная точка входа: [запуск MVP и выбор зафиксированных политик](mvp-current.md).
+Runtime v2 включён в текущий код; отдельная старая ветка `feat/docker-service-v2` для запуска не требуется.
+До слияния PR #55 текущие дополнения доступны в `feat/final-mvp-release`; затем используйте main.
 Это интеграция существующих компонентов, не новая модель и не подтверждение
 качества. HTTP/JSON сохранён как первый транспорт: он уже реализует сессии,
 epoch, порядок сообщений и retry, а тот же интерфейс можно использовать для
@@ -16,9 +18,9 @@ epoch, порядок сообщений и retry, а тот же интерфе
 - GLiNER запускается отдельным Docker target и получает подготовленные веса read-only.
 - Gemma использует прежний PROMPT и JSON-контракт, окно предыдущих сообщений и
   накопленные факты. Его ключ передаётся через окружение, не включается в образ.
-- Исследовательский порог 0.35/0.60 доступен отдельным конфигом
-  configs/runtime-risk-tuned-validation.json. По умолчанию не включён: подбор был
-  предварительным на успешном подмножестве validation.
+- Зафиксированные совместные политики Gemma/GigaChat доступны в `configs/runtime-risk-*-validation-joint.json`;
+  [таблица выбора](mvp-current.md#какие-политики-актуальны). `runtime-risk-tuned-validation.json`
+  с порогами 0.35/0.60 остаётся историческим предварительным кандидатом, а не финальной политикой.
 - Части имени и неразрешённые пересечения сохраняют известные ограничения v2;
   ошибки пересечений не скрываются заменой владельца.
 
@@ -29,20 +31,20 @@ epoch, порядок сообщений и retry, а тот же интерфе
 
 ## Начальный запуск без внешнего линкера
 
-Нужно получить исходники ветки `feat/docker-service-v2`, установить Docker Engine
+Нужно получить актуальные исходники проекта, установить Docker Engine
 с Compose (на Windows — Docker Desktop в режиме Linux containers) и иметь
 доступ к интернету при сборке зависимостей. Запускать команды из корня репозитория.
 Python на хосте для обычного Docker/Swagger-запуска не требуется.
 Для начального regex-режима не нужны веса моделей и ключи API.
 
 ```powershell
-git clone --branch feat/docker-service-v2 https://github.com/TanellD/session-pii-detector.git
+git clone https://github.com/TanellD/session-pii-detector.git
 cd session-pii-detector
 docker version
 docker compose version
 ```
 
-Если исходники уже есть, переключиться на эту ветку в отдельном worktree или
+Если исходники уже есть, выбрать актуальную ревизию в отдельном worktree или
 чистом рабочем каталоге, не заменяя несохранённые локальные изменения.
 
 Из корня нового worktree, при работающем Docker Engine:
@@ -179,10 +181,10 @@ PII_LINKER_MODE=gemma, затем пересоздать контейнер то
 `$env:PII_LINKER_MODE='gemma'`: окружение терминала имеет приоритет над .env.
 Для воспроизводимости фиксировать модель/промпт/окно из configs/linker-gemma-baseline.json.
 
-Выбор политики-кандидата (явно, до создания новых сессий):
+Выбор зафиксированной политики Gemma (явно, вместе с нужным линкером, до создания новых сессий):
 
 ```powershell
-$env:PII_RISK_POLICY='/app/configs/runtime-risk-tuned-validation.json'
+$env:PII_RISK_POLICY='/app/configs/runtime-risk-gemma-validation-joint.json'
 docker compose -p pii-docker-v2 up -d --force-recreate
 ```
 

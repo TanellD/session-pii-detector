@@ -1,0 +1,15 @@
+{
+  "source": "deliverables/03-mvp-2026-12-04-v5/sources.json",
+  "source_sha256": "397c65f79f4c58e644d340c69d7b79107e6c3feadf1fec02f26c2f3d7ddc9a23",
+  "scope": "frozen validation policies; not a new fit or a change of runtime defaults",
+  "policies": {
+    "gemma": {
+      "file": "runtime-risk-gemma-validation-joint.json",
+      "sha256": "8f89bd6fd032d0b9738a1f5f4ab88605ab020837c8fb03d5549ce2ee357e8d55"
+    },
+    "gigachat": {
+      "file": "runtime-risk-gigachat-validation-joint.json",
+      "sha256": "3e62a7df685ee0c098969d5b38c6aaf57cd48805b80cbf5fe102359f3c7a62d1"
+    }
+  }
+}

@@ -10,6 +10,8 @@
 !configs/annotation-estimator-policy.json
 !configs/runtime-risk-policy.json
 !configs/runtime-risk-tuned-validation.json
+!configs/runtime-risk-gemma-validation-joint.json
+!configs/runtime-risk-gigachat-validation-joint.json
 !configs/linker-gemma-baseline.json
 !tools/
 !tools/annotation_calculator.py
