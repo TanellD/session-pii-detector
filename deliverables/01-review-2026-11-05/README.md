@@ -2,6 +2,14 @@
 
 Требование ментора: обзор источников и направлений, куда команда хочет двигать проект.
 
+Материалы подготовлены:
+
+- [Описание слайдов и команда сборки](presentation-outline.md).
+- [PowerPoint](../../outputs/checkpoint-2026-11-05/session-pii-checkpoint.pptx).
+- [PDF](../../outputs/checkpoint-2026-11-05/session-pii-checkpoint.pdf).
+- [Обновлённый PDF, если исходный был открыт при пересборке](../../outputs/checkpoint-2026-11-05/session-pii-checkpoint-updated.pdf).
+- [Текст выступления](../../outputs/checkpoint-2026-11-05/speech.md).
+
 Структура презентации составляется по итогам этапа 1.
 
 | Раздел | Ответственный |

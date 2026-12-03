@@ -14,6 +14,11 @@
 Подробно: [docs/project/brief.md](docs/project/brief.md) · метрики: [docs/kb/metrics.md](docs/kb/metrics.md)
 
 ## Навигация
+
+Финальная версия MVP: [презентация, метрики и заметки](deliverables/03-mvp-2026-12-04-v5/README.md).
+Запуск и проверка: [проектный skill](skills/session-pii-mvp/SKILL.md),
+[Docker runtime v2](docs/api/docker-service-v2.md).
+
 | Что | Где |
 |---|---|
 | Вход в базу знаний | [docs/index.md](docs/index.md) |

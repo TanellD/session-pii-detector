@@ -1,0 +1,308 @@
+{
+  "service_commit": "55f77227d6e88e23237df364f0d81d41d265840d",
+  "dataset": {
+    "version": "session-benchmark-2400-v5",
+    "benchmark_ready": false,
+    "independent_human_review": false,
+    "annotation_source": "authored_template_spans_owners_plus_calculator"
+  },
+  "splits": {
+    "train": 1440,
+    "validation": 480,
+    "test": 480
+  },
+  "coverage": {
+    "total": 480,
+    "completed": 448,
+    "unresolved_failures": 32,
+    "failure_reasons": {
+      "Linker must preserve all candidates": 19,
+      "Unresolved cross-type overlap": 13
+    }
+  },
+  "ner": {
+    "tp": 681,
+    "fp": 895,
+    "fn": 825,
+    "precision": 0.43210659898477155,
+    "recall": 0.45219123505976094,
+    "f2": 0.44802631578947366
+  },
+  "linker": {
+    "counts": {
+      "tn": 31,
+      "tp": 200,
+      "fp": 4,
+      "fn": 5
+    },
+    "precision": 0.9803921568627451,
+    "recall": 0.975609756097561,
+    "f1": 0.9779951100244498,
+    "eligible_mentions": 526,
+    "excluded_gold_unknown_mentions": 94,
+    "aggregation": "micro; final state; mention pairs within session; unknown predicts no positive pairs",
+    "matched_mentions": 620,
+    "gold_mentions_in_completed_sessions": 1368,
+    "scope": "pairwise on exact type-aware matched spans in completed sessions; NER misses and extras scored separately"
+  },
+  "calibration": {
+    "baseline": {
+      "policy": {
+        "person_threshold": 0.5,
+        "unknown_threshold": 0.5
+      },
+      "timely": {
+        "tp": 94,
+        "fp": 21,
+        "fn": 86,
+        "precision": 0.8173913043478261,
+        "recall": 0.5222222222222223,
+        "f2": 0.562874251497006,
+        "tn": 247
+      },
+      "session": {
+        "tp": 95,
+        "fp": 20,
+        "fn": 86,
+        "precision": 0.8260869565217391,
+        "recall": 0.5248618784530387,
+        "f2": 0.566150178784267,
+        "tn": 247
+      }
+    },
+    "thresholds_only": {
+      "policy": {
+        "person_threshold": 0.35,
+        "unknown_threshold": 0.6
+      },
+      "timely": {
+        "tp": 163,
+        "fp": 102,
+        "fn": 14,
+        "precision": 0.6150943396226415,
+        "recall": 0.9209039548022598,
+        "f2": 0.8376156217882836,
+        "tn": 169
+      },
+      "session": {
+        "tp": 176,
+        "fp": 98,
+        "fn": 5,
+        "precision": 0.6423357664233577,
+        "recall": 0.9723756906077348,
+        "f2": 0.8817635270541082,
+        "tn": 169
+      }
+    }
+  },
+  "evidence_files": [
+    {
+      "name": "benchmark-validation-gemma-risk-2026-11-26/online-summary.json",
+      "sha256": "b87aa4e8244c49e21b9b86ecef9ce7dbd3fe9c10326b62f08e512066a1696324"
+    },
+    {
+      "name": "calibration/report.json",
+      "sha256": "6762f044a14db0eb3d508622f614c134ae4de762ca35e6b6330048c7285a51e4"
+    },
+    {
+      "name": "session-benchmark-2400-v5-2026-11-26/manifest.json",
+      "sha256": "39568d91c069a64fcf691e005fd5e54cb813940bd3f3f17133159f32022fb635"
+    },
+    {
+      "name": "train/sessions.json",
+      "sha256": "318f984d130fecae99e8d5131202aa99ef4a65d1bcc335f05c769b54de7037fe"
+    },
+    {
+      "name": "validation/sessions.json",
+      "sha256": "9f2b6fc6a3c2cae4d7953e335d50cd559c5c1ac8092832cb7eb269fc1af4d3af"
+    },
+    {
+      "name": "test/sessions.json",
+      "sha256": "941b8778784ec7d304831e4f502f6ebbcaaeec7bf8225a72cf06a4c9a7d32e79"
+    }
+  ],
+  "limitations": [
+    "Synthetic templates, no independent human review",
+    "Calibration on successful validation subset; no independent test result",
+    "Pairwise excludes gold-unknown owners and unmatched spans"
+  ],
+  "load_baseline": {
+    "author": "Олеся",
+    "date": "2026-12-02",
+    "source_url": "https://github.com/TanellD/session-pii-detector/blob/7ee0a9f5e0738d7fc33544d3b6605ee865072c03/docs/experiments/2026-12-02-gliner-load-matrix.md",
+    "source_sha256": "1f7f217a95a7ae3d32749e59c0d9c4bd28b15f3063508510c4db1190cab828b1",
+    "provenance": "Published Markdown table; raw run JSON not available locally",
+    "dataset": "session-alerts-v3; long uses synthetic fallback",
+    "detector": "regex + urchade/gliner_multi-v2.1, adapter v2",
+    "linker_mode": "bypass",
+    "duration_seconds": 60,
+    "warmup_sessions_per_run": 3,
+    "host": "Ryzen 5 3500U, 8 GiB RAM; Docker daemon ~3.3 GiB",
+    "reported_window_errors": 0,
+    "reported_window_timeouts": 0,
+    "runs": [
+      {
+        "profile": "short",
+        "concurrency": 1,
+        "repeat": 1,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 1046.814,
+        "tail": 1
+      },
+      {
+        "profile": "short",
+        "concurrency": 1,
+        "repeat": 2,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 1022.829,
+        "tail": 1
+      },
+      {
+        "profile": "short",
+        "concurrency": 4,
+        "repeat": 1,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 4063.521,
+        "tail": 4
+      },
+      {
+        "profile": "short",
+        "concurrency": 4,
+        "repeat": 2,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 3918.727,
+        "tail": 4
+      },
+      {
+        "profile": "short",
+        "concurrency": 8,
+        "repeat": 1,
+        "successes": 53,
+        "rps": 0.883,
+        "p95_ms": 10459.1,
+        "tail": 8
+      },
+      {
+        "profile": "short",
+        "concurrency": 8,
+        "repeat": 2,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 7996.03,
+        "tail": 8
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 1,
+        "repeat": 1,
+        "successes": 62,
+        "rps": 1.033,
+        "p95_ms": 1079.112,
+        "tail": 1
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 1,
+        "repeat": 2,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 1044.359,
+        "tail": 1
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 4,
+        "repeat": 1,
+        "successes": 65,
+        "rps": 1.083,
+        "p95_ms": 3856.37,
+        "tail": 4
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 4,
+        "repeat": 2,
+        "successes": 65,
+        "rps": 1.083,
+        "p95_ms": 3951.324,
+        "tail": 4
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 8,
+        "repeat": 1,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 8035.781,
+        "tail": 8
+      },
+      {
+        "profile": "mixed",
+        "concurrency": 8,
+        "repeat": 2,
+        "successes": 64,
+        "rps": 1.067,
+        "p95_ms": 7756.612,
+        "tail": 8
+      },
+      {
+        "profile": "long",
+        "concurrency": 1,
+        "repeat": 1,
+        "successes": 62,
+        "rps": 1.033,
+        "p95_ms": 1040.012,
+        "tail": 1
+      },
+      {
+        "profile": "long",
+        "concurrency": 1,
+        "repeat": 2,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 1042.698,
+        "tail": 1
+      },
+      {
+        "profile": "long",
+        "concurrency": 4,
+        "repeat": 1,
+        "successes": 63,
+        "rps": 1.05,
+        "p95_ms": 4037.476,
+        "tail": 4
+      },
+      {
+        "profile": "long",
+        "concurrency": 4,
+        "repeat": 2,
+        "successes": 57,
+        "rps": 0.95,
+        "p95_ms": 5351.588,
+        "tail": 4
+      },
+      {
+        "profile": "long",
+        "concurrency": 8,
+        "repeat": 1,
+        "successes": 61,
+        "rps": 1.017,
+        "p95_ms": 7908.22,
+        "tail": 8
+      },
+      {
+        "profile": "long",
+        "concurrency": 8,
+        "repeat": 2,
+        "successes": 48,
+        "rps": 0.8,
+        "p95_ms": 14155.411,
+        "tail": 8
+      }
+    ]
+  }
+}

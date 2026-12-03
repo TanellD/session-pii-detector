@@ -1,0 +1,12 @@
+{
+  "version": "runpod-owner-linker-v1",
+  "model": "ai-sage/GigaChat3-10B-A1.8B-bf16",
+  "base_url": "https://76i5cexg1ywflv-8000.proxy.runpod.net/v1",
+  "api_key_env": "RUNPOD_LLM_API_KEY",
+  "timeout_seconds": 180,
+  "max_tokens": 4096,
+  "max_candidates": 64,
+  "max_context_facts": 128,
+  "context_messages": 3,
+  "max_concurrency": 1
+}

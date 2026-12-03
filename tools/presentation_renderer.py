@@ -187,7 +187,7 @@ def render(pages):
         raise PermissionError("All presentation PDF destinations are open; generated PDF remains in the building file")
     print(f"PDF: {pdf_target}")
     presentation.save(OUT / "session-pii-checkpoint.pptx")
-    contact_sheet = Image.new("RGB", (1600, 1350), "#DCE4ED")
+    contact_sheet = Image.new("RGB", (1600, max(1350, math.ceil(len(previews) / 2) * 450)), "#DCE4ED")
     for i, preview in enumerate(previews):
         contact_sheet.paste(preview, ((i % 2) * 800, (i // 2) * 450))
     contact_sheet.save(OUT / "preview.png")

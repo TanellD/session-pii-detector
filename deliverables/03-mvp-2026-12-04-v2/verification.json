@@ -1,0 +1,16 @@
+{
+  "slides": 12,
+  "pdf_pages": 12,
+  "notes": true,
+  "text_bounds": true,
+  "old_version_unchanged": true,
+  "old_files_sha256": {
+    "preview.png": "31f863bb31ef27fd275a1c412c21b7fe6a0de46478874639b1a2b2d5ca2b3dd8",
+    "README.md": "dd1643fb3383516507ad23dc14ed1f1f18af3e5b2656e8006e4175775c897aa6",
+    "session-pii-mvp.pdf": "634c379034e04d0f8fe4bfe8e4aea67d1a8dafbc6f6c8a0e7b7a0cc49fd1df9d",
+    "session-pii-mvp.pptx": "a6b2c1f9b03faa495a4c49a5806391f562dd40fc0541d894734ea90eef8ca064",
+    "sources.json": "d0de5e36de7c7cd9e9d31ef332cfe91ab5cfc5b72932d4cd932cd3488a921321",
+    "speech.md": "d74e948f65f81be28eabf4eb10c10530a7e52a81c1a552c28d7c8636454f29b4"
+  },
+  "sources_sha256": "6e3b72724aa62592051920c30e697c0403fd9b07df57c7f24c63793f874496ba"
+}
