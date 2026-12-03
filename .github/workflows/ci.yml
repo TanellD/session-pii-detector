@@ -18,6 +18,8 @@ jobs:
           python-version: "3.12"
       # Те же хуки, что локально: .pre-commit-config.yaml (в т.ч. gitleaks, ADR-0002)
       - uses: pre-commit/action@v3.0.1
+      - name: Check local documentation links
+        run: python -X utf8 tools/check_doc_links.py
 
   service:
     runs-on: ubuntu-latest
