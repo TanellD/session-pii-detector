@@ -1,5 +1,46 @@
 # База знаний проекта
 
+Точка входа в документацию исследовательского MVP. Для нового запуска используйте текущие инструкции; старые эксперименты сохраняют свои версии данных и конфиги.
+
+## Запуск и устройство MVP
+
+- [Актуальный запуск: режимы, политики и ограничения](api/mvp-current.md).
+- [Docker runtime v2: API, модели и тайминги](api/docker-service-v2.md).
+- [Skill запуска и тестирования](../skills/session-pii-mvp/SKILL.md).
+- [Релиз MVP](https://github.com/TanellD/session-pii-detector/releases/tag/v0.1.0-mvp).
+- [Постановка задачи](project/brief.md), [глоссарий](project/glossary.md), [архитектура](kb/architecture.md).
+
+## Финальные результаты MVP
+
+- [Презентация v5, заметки и команды воспроизведения](../deliverables/03-mvp-2026-12-04-v5/README.md).
+- [Срезы метрик презентации и ограничения](experiments/2026-12-03-mvp-metric-slices.md).
+- [GigaChat array-v3: validation/test и сравнение с сохранённой Gemma](experiments/2026-12-03-gigachat-array-v3-full.md).
+- [Правила и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md).
+- [Отдельная калибровка весов классов риска и порогов](experiments/2026-12-02-joint-risk-weights.md).
+- [Локальный нагрузочный профиль Олеси](experiments/2026-12-02-gliner-load-matrix.md), [проверка на общем HF test](experiments/2026-12-02-hf-gliner-stress.md).
+- [Проверка объединённой сборки](experiments/2026-12-03-final-mvp-integration.md).
+
+## Данные и методика
+
+- [Опубликованный датасет и инструкция выпуска](data/huggingface-release.md).
+- [Правила разметки](data/annotation-guidelines.md), [поля классов](data/annotation-class-fields.md), [формат данных](data/schema.md).
+- [Протокол метрик](kb/metrics.md), [бюджет задержки](kb/latency-budget.md).
+- [Решения ADR](decisions/), [журнал экспериментов](experiments/), [инсайты](insights/).
+
+## Команда и дальнейшая работа
+
+- [Вклад команды](project/team.md), [результаты и следующие шаги](project/roadmap.md).
+- [Открытые задачи](https://github.com/TanellD/session-pii-detector/issues), [правила работы](../CONTRIBUTING.md).
+
+## Архив исследований и прежних инструкций
+
+Архив нужен для происхождения решений. Завершённый эксперимент, ранняя гипотеза и действующая настройка сервиса имеют разный статус. Сначала сверяйтесь с разделами выше.
+
+<details>
+<summary>Полный каталог предыдущих этапов</summary>
+
+### Каталог исследований и предыдущих этапов
+
 - [Актуальный запуск MVP: режимы, политики Gemma/GigaChat и ограничения](api/mvp-current.md)
 
 - [Финальная презентация MVP: PDF, PowerPoint, метрики и заметки](../deliverables/03-mvp-2026-12-04-v5/README.md)
@@ -82,7 +123,7 @@
 - [Исчерпание лимита сессий при корректном readiness](insights/2026-12-02-load-matrix-session-capacity.md)
 - [Отчёт о Docker-нагрузке в bypass-режиме](experiments/2026-11-29-docker-load-bypass.md)
 
-Точка входа. Хранитель базы знаний обновляет эту страницу раз в 2 недели.
+Ниже сохранён каталог предыдущих этапов. Даты и настройки экспериментов относятся к их собственным версиям, а не к новому запуску по умолчанию.
 
 ## Проект
 
@@ -216,3 +257,5 @@
 ## Материалы синков
 
 - [Прогресс: сервис, метрики, данные и текущие задачи — 11.11.2026](../deliverables/02-progress-sync-2026-11-11/README.md).
+
+</details>

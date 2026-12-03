@@ -141,10 +141,10 @@
 ## Источники
 
 - [Покрытие классов #12](pii-class-coverage.md)
-- [Структура #10](../project/pdn-structure.md) (черновик)
-- [Аналоги и детекторы](detectors-overview.md)
+- [Текущие поля классов](../../data/annotation-class-fields.md) (первоначальный черновик структуры #10 отсутствует в текущем checkout)
+- [Аналоги и детекторы](pii-detectors-comparison.md)
 - [Эксперимент #12](../../experiments/2026-11-02-gliner-cpu.md)
-- [Воспроизведение](../../benchmarks/pii_smoke/README.md)
+- [Воспроизведение](../../../benchmarks/pii_smoke/README.md)
 - Issue [#10](https://github.com/TanellD/session-pii-detector/issues/10), PR [#16](https://github.com/TanellD/session-pii-detector/pull/16), PR [#20](https://github.com/TanellD/session-pii-detector/pull/20)
 - Линковка: [#21](https://github.com/TanellD/session-pii-detector/issues/21)
 - Список групп из материалов #10 / PR #16

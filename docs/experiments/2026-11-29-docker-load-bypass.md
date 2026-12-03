@@ -3,7 +3,7 @@
 - Дата: 2026-11-29.
 - Автор: Олеся.
 - Issue / гипотеза: проверить латенси и устойчивость реального Docker Compose runtime при regex/bypass-конфигурации и получить воспроизводимый baseline конкурентной нагрузки.
-- Исходный отчёт запуска: локальный файл [runs/docker-bypass/2026-11-29-docker-bypass-report.md](../../runs/docker-bypass/2026-11-29-docker-bypass-report.md).
+- Исходный отчёт запуска: локальный файл `runs/docker-bypass/2026-11-29-docker-bypass-report.md` (локальный артефакт, не входит в чистый checkout; параметры и результаты приведены ниже).
 
 ## Настройка
 
