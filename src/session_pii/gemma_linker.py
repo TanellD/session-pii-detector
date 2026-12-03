@@ -52,6 +52,7 @@ class GemmaSettings:
     context_messages: int=3
     reasoning_effort: str | None=None
     max_concurrency: int=1
+    assignment_schema: str='array-v1'
 
     def __post_init__(self):
         url=urlsplit(self.base_url)
@@ -67,6 +68,8 @@ class GemmaSettings:
             raise ValueError('Invalid linker context window')
         if self.reasoning_effort not in {None,'none','minimal','low','medium','high'}:
             raise ValueError('Invalid linker reasoning effort')
+        if self.assignment_schema not in {'array-v1', 'array-v3', 'keyed-v2', 'keyed-v3', 'keyed-v4'}:
+            raise ValueError('Invalid assignment schema')
 
     @classmethod
     def from_env(cls, config_path=None):
@@ -95,7 +98,8 @@ class ChatCompletion:
     def __call__(self,body):
         request=Request(self.settings.base_url.rstrip('/')+'/chat/completions',
             data=json.dumps(body,ensure_ascii=False).encode(),
-            headers={'Content-Type':'application/json','Authorization':'Bearer '+self.settings.api_key},method='POST')
+            headers={'Content-Type':'application/json','Authorization':'Bearer '+self.settings.api_key,
+                     'User-Agent':'Mozilla/5.0 session-pii-benchmark/1.0'},method='POST')
         with timed('linker_wait'):
             acquired = self.semaphore.acquire(timeout=self.settings.timeout_seconds)
         if not acquired:
@@ -123,6 +127,52 @@ class GemmaLinker:
         self.complete=complete if complete is not None else ChatCompletion(self.settings,observer)
         self.context_window=self.settings.context_messages
 
+    @property
+    def system_prompt(self):
+        if self.settings.assignment_schema in {'array-v1', 'array-v3'}:
+            return PROMPT
+        if self.settings.assignment_schema in {'keyed-v3', 'keyed-v4'}:
+            prompt = PROMPT + '\nФормат assignments — объект: ключ candidate_id, значение {"owners": [...], "service_contact": false}. Не включай candidate_id внутрь значения.'
+            if self.settings.assignment_schema == 'keyed-v4':
+                prompt += '''
+Назначение владельца включает создание нового профиля: явно названный человек
+не является неизвестным владельцем только потому, что его ещё нет в known_people.
+Синтетические примеры (не факты текущего диалога):
+«Меня зовут Тестимир»; c1=first_name → {"assignments":{"c1":{"owners":["new:1"],"service_contact":false}}}.
+«Тестимир, моя почта a@example.invalid»; known_people содержит p1 с именем Тестимир;
+c1=email → {"assignments":{"c1":{"owners":["p1"],"service_contact":false}}}.
+«Тестимир и Макетослав, наш общий личный телефон»; известны p1 и p2;
+c1=phone → {"assignments":{"c1":{"owners":["p1","p2"],"service_contact":false}}}.
+«На листке чужая почта, чей листок неизвестно»; c1=email → {"assignments":{"c1":{"owners":[],"service_contact":false}}}.
+«Почта службы поддержки»; c1=email → {"assignments":{"c1":{"owners":[],"service_contact":true}}}.
+ID p1 и p2 в примерах условные: в ответе используй реальные ID из known_people или new:N.'''
+            return prompt
+        return PROMPT + '''
+Формат assignments — объект с обязательными ключами c1, c2 и т.д. из candidates.
+Не включай candidate_id внутрь значения. Сохрани каждого кандидата, даже если
+он не похож на ПДн или его владелец неизвестен: тогда owners=[], service_contact=false.
+Пример неизвестного владельца: {"assignments":{"c1":{"owners":[],"service_contact":false}}}.
+Пример служебного телефона: {"assignments":{"c1":{"owners":[],"service_contact":true}}}.
+service_contact=true разрешён только для phone/email и только с owners=[].
+Для новых людей используй только new:1 ... new:''' + str(self.settings.max_candidates) + '.'
+
+    def keyed_schema(self, candidates, known_ids):
+        allowed = sorted(known_ids) + [f'new:{i}' for i in range(1, self.settings.max_candidates + 1)]
+
+        def row(service):
+            owners = dict(type='array', items=dict(type='string', enum=allowed))
+            if service:
+                owners['maxItems'] = 0
+            return dict(type='object', additionalProperties=False, required=['owners', 'service_contact'],
+                        properties=dict(owners=owners, service_contact=dict(type='boolean', enum=[service])))
+
+        properties = {}
+        for index, candidate in enumerate(candidates, 1):
+            properties[f'c{index}'] = (dict(anyOf=[row(False), row(True)])
+                                      if candidate.type in {'phone', 'email'} else row(False))
+        return dict(type='object', additionalProperties=False, required=['assignments'], properties=dict(
+            assignments=dict(type='object', additionalProperties=False, required=list(properties), properties=properties)))
+
     def request(self,message,candidates,known_facts,previous_messages=()):
         if len(candidates)>self.settings.max_candidates or len(known_facts)>self.settings.max_context_facts:
             raise ValueError('Linker context limit exceeded')
@@ -149,7 +199,20 @@ class GemmaLinker:
                     candidate_id=dict(type='string',enum=[f'c{i}' for i in range(1,len(candidates)+1)]),
                     owners=dict(type='array',items=dict(type='string')),
                     service_contact=dict(type='boolean'))))))
-        body=dict(model=self.settings.model,messages=[dict(role='system',content=PROMPT),
+        if self.settings.assignment_schema.startswith('keyed-'):
+            schema = self.keyed_schema(candidates, people)
+        elif self.settings.assignment_schema == 'array-v3':
+            keyed = self.keyed_schema(candidates, people)['properties']['assignments']['properties']
+            rows = []
+            for cid, item in keyed.items():
+                variants = item.get('anyOf', [item])
+                for variant in variants:
+                    variant['required'] = ['candidate_id', 'owners', 'service_contact']
+                    variant['properties'] = dict(candidate_id=dict(type='string', enum=[cid]), **variant['properties'])
+                rows.append(item)
+            schema['properties']['assignments'] = dict(type='array', prefixItems=rows,
+                minItems=len(rows), maxItems=len(rows), items=False)
+        body=dict(model=self.settings.model,messages=[dict(role='system',content=self.system_prompt),
             dict(role='user',content=json.dumps(data,ensure_ascii=False))],temperature=0,
             max_tokens=self.settings.max_tokens,stream=False,
             response_format=dict(type='json_schema',json_schema=dict(name='owner_assignments',strict=True,schema=schema)))
@@ -172,7 +235,26 @@ class GemmaLinker:
         content=choices[0].get('message',{}).get('content')
         if not isinstance(content,str):
             raise ValueError('Missing linker JSON')
-        data=json.loads(content)
+        def unique_object(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError('Duplicate linker JSON key')
+                result[key] = value
+            return result
+
+        data=json.loads(content, object_pairs_hook=unique_object)
+        if self.settings.assignment_schema.startswith('keyed-'):
+            expected={f'c{i}' for i in range(1,len(candidates)+1)}
+            if (not isinstance(data,dict) or set(data)!={'assignments'}
+                    or not isinstance(data['assignments'],dict) or set(data['assignments']) != expected):
+                raise ValueError('Linker must preserve all keyed candidates')
+            converted=[]
+            for candidate_id, value in data['assignments'].items():
+                if not isinstance(value,dict) or set(value)!={'owners','service_contact'}:
+                    raise ValueError('Invalid keyed linker assignment')
+                converted.append(dict(candidate_id=candidate_id, **value))
+            data=dict(assignments=converted)
         if not isinstance(data,dict) or set(data)!={'assignments'} or not isinstance(data['assignments'],list):
             raise ValueError('Invalid linker response')
         assignments=data['assignments']
@@ -200,6 +282,8 @@ class GemmaLinker:
                 if person in known:
                     mapped.append(person)
                 elif re.fullmatch(r'new:[1-9][0-9]{0,3}',person):
+                    if self.settings.assignment_schema != 'array-v1' and int(person.split(':')[1]) > self.settings.max_candidates:
+                        raise ValueError('New linker owner exceeds schema bound')
                     if person not in fresh:
                         name=f'gemma-m{message.message_id}-p{person.split(":")[1]}'
                         if name in known:
