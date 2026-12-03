@@ -1,6 +1,7 @@
 {
   "source": "deliverables/03-mvp-2026-12-04-v5/sources.json",
-  "source_sha256": "397c65f79f4c58e644d340c69d7b79107e6c3feadf1fec02f26c2f3d7ddc9a23",
+  "source_sha256": "bf030b1d804e0e5176b0e910f779ceca0afce9a515b21209f3701844f2b89515",
+  "source_hash_encoding": "UTF-8 with LF line endings",
   "scope": "frozen validation policies; not a new fit or a change of runtime defaults",
   "policies": {
     "gemma": {
