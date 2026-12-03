@@ -12,10 +12,12 @@
 - [Проверки сборки](verification.json)
 - [Предыдущий вариант](../03-mvp-2026-12-04-v4/README.md)
 
-Сборка из корня worktree:
+Сборка из корня checkout, в отдельном окружении Python на Windows с Segoe UI:
 
 ```powershell
-../session-adapter-integration/.venv-gliner/Scripts/python.exe -X utf8 tools/build_mvp_v5_presentation.py
+python -m venv .venv-presentation
+.venv-presentation/Scripts/python.exe -m pip install -r tools/requirements-presentation.txt
+.venv-presentation/Scripts/python.exe -X utf8 tools/build_mvp_v5_presentation.py
 ```
 
 Команда для чисел всех слайдов:
@@ -24,7 +26,7 @@
 python -X utf8 tools/build_mvp_v5_presentation.py --print-evidence
 ```
 
-Зависимости рендера: `../presentation-deps`, либо путь через `--deps`. Данные побайтно совпадают с предыдущей версией; новых запросов моделей не было. Полный пересчёт исходных агрегатов описан в [версии 3](../03-mvp-2026-12-04-v3/README.md).
+Зависимости берутся из окружения Python; для локального каталога зависимостей можно передать `--deps`. Сборка использует сохранённые агрегаты и не требует соседних worktree, моделей или API. Данные побайтно совпадают с предыдущей версией; новых запросов моделей не было. Полный пересчёт исходных агрегатов требует кешей и описан в [версии 3](../03-mvp-2026-12-04-v3/README.md).
 
 Проверить актуальный список классов и исключений: `Get-Content configs/annotation-classes.json`. Сценарий сверяется по `docs/project/problem-statement.md`, а действующие типы и роль user по `src/session_pii/models.py`; более поздние конфиг и инструкция разметки уточняют первоначальную постановку.
 

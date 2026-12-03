@@ -1,0 +1,27 @@
+{
+  "version": "common-validation-joint-cached_gemma",
+  "person_threshold": 0.85,
+  "unknown_threshold": 1.2,
+  "weights": {
+    "address": 0.65,
+    "age": 0.1,
+    "bank_card": 1.0,
+    "email": 0.75,
+    "fi": 0.3,
+    "fio": 0.3,
+    "first_name": 0.1,
+    "fo": 0.3,
+    "geography": 0.15,
+    "individual_inn": 1.0,
+    "io": 0.3,
+    "last_name": 0.6,
+    "occupation": 0.35,
+    "organization": 0.3,
+    "passport": 1.0,
+    "patronymic": 0.1,
+    "person": 0.25,
+    "phone": 0.3,
+    "sex": 0.2,
+    "snils": 1.0
+  }
+}

@@ -1,0 +1,12 @@
+services:
+  pii-service:
+    environment:
+      PII_LINKER_MODE: gemma
+      PII_LINKER_CONFIG: /app/configs/linker-selected.json
+      PII_LINKER_TIMEOUT_SECONDS: "${PII_LINKER_TIMEOUT_SECONDS:-180}"
+      RUNPOD_LLM_API_KEY: "${RUNPOD_LLM_API_KEY:-}"
+    volumes:
+      - type: bind
+        source: "${PII_LINKER_CONFIG_HOST:?Set an absolute path to your linker JSON config}"
+        target: /app/configs/linker-selected.json
+        read_only: true

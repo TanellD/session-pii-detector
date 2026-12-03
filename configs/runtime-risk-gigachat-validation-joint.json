@@ -1,0 +1,27 @@
+{
+  "version": "gigachat-array-v3-validation-joint",
+  "person_threshold": 0.95,
+  "unknown_threshold": 0.9,
+  "weights": {
+    "address": 0.9,
+    "age": 0.1,
+    "bank_card": 1.0,
+    "email": 0.55,
+    "fi": 0.3,
+    "fio": 0.3,
+    "first_name": 0.1,
+    "fo": 0.3,
+    "geography": 0.3,
+    "individual_inn": 1.0,
+    "io": 0.3,
+    "last_name": 0.5,
+    "occupation": 0.8,
+    "organization": 0.25,
+    "passport": 1.0,
+    "patronymic": 0.1,
+    "person": 0.15,
+    "phone": 0.4,
+    "sex": 0.35,
+    "snils": 1.0
+  }
+}
