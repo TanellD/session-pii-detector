@@ -3,6 +3,7 @@
 - [GigaChat array-v3: полный validation/test, скорость и сравнение с сохранённой Gemma](experiments/2026-12-03-gigachat-array-v3-full.md)
 
 - [Итог сравнения правил и Gemma на общем benchmark](experiments/2026-12-02-common-linker-summary.md)
+- [Качество адаптера на session-alerts-v3](experiments/2026-12-02-adapter-eval-v3.md)
 - [Раздельный подбор весов классов риска и порогов алерта](experiments/2026-12-02-joint-risk-weights.md)
 - [Раздельная калибровка порогов и отложенный test](experiments/2026-12-01-separate-thresholds-heldout.md)
 - [Сохранённая Gemma и правила на одинаковых кандидатах](experiments/2026-12-01-cached-gemma-rules-accumulation.md)
@@ -61,6 +62,11 @@
 - [Установка GLiNER и реальный прогон сессионного сервиса](experiments/2026-11-24-gliner-runtime-250.md)
 
 - [Случайный линкер: раздельная оценка компонентов и HTTP на срезе Gemma](experiments/2026-11-24-random-linker-250.md)
+
+- [Генератор нагрузки Docker-сервиса](experiments/load-generator.md)
+- [Матрица Docker-нагрузки regex + GLiNER, два повтора](experiments/2026-12-02-gliner-load-matrix.md)
+- [Исчерпание лимита сессий при корректном readiness](insights/2026-12-02-load-matrix-session-capacity.md)
+- [Отчёт о Docker-нагрузке в bypass-режиме](experiments/2026-11-29-docker-load-bypass.md)
 
 Точка входа. Хранитель базы знаний обновляет эту страницу раз в 2 недели.
 
