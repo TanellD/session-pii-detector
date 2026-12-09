@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import random
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +24,7 @@ from long_session_details import DETAILS
 from long_session_scenarios import FOLLOWUPS, PILOT_STORY, STORIES
 from ownership import owner_ids
 
-VERSION = "session-long-context-v1"
+VERSION = "session-long-context-v2"
 SEED = 20261209
 INPUT = "test/inputs/sessions.json"
 TARGET = "test/targets/snapshot.json"
@@ -194,6 +195,17 @@ def uncertainty_steps(result):
     ]
 
 
+def contact_profiles(rng, names):
+    profiles = independent_profiles(rng, names)
+    for owner in "abcs":
+        digits = profiles[owner]["email"].split("@", 1)[0].removeprefix("mail")
+        # Разрывы буквами исключают вложенное совпадение с regex телефона.
+        profiles[owner]["email"] = f"mail{digits[:4]}.ref{digits[4:8]}.box{digits[8:]}@example.invalid"
+    profiles["ab"] = dict(profiles["a"])
+    profiles["u"] = dict(profiles["b"])
+    return profiles
+
+
 def generate(pilot):
     rng = random.Random(SEED + pilot)
     values_rng = random.Random(SEED + 31 + pilot)
@@ -212,10 +224,10 @@ def generate(pilot):
     contact_values = set()
     records = []
     for (story, case), length in zip(pairs, lengths, strict=True):
-        profiles = independent_profiles(values_rng, names)
+        profiles = contact_profiles(values_rng, names)
         contacts = {profiles[p][k] for p in "abcs" for k in ("email", "phone")}
         while len(contacts) != 8 or contact_values & contacts:
-            profiles = independent_profiles(values_rng, names)
+            profiles = contact_profiles(values_rng, names)
             contacts = {profiles[p][k] for p in "abcs" for k in ("email", "phone")}
         contact_values.update(contacts)
         sid = f"long-{id_rng.getrandbits(48):012x}"
@@ -274,6 +286,10 @@ def describe(inputs, records, pilot):
             if entity["type"] in ("phone", "email"):
                 msg = messages[int(entity["message_id"][1:]) - 1]["text"]
                 value = msg[entity["start"]:entity["end"]]
+                if entity["type"] == "email" and (
+                    not value.endswith("@example.invalid") or re.search(r"\d{5,}", value)
+                ):
+                    raise ValueError(f"Email не соответствует синтетическому формату: {sid}")
                 if contact_owners.setdefault(value, sid) != sid:
                     raise ValueError("Синтетический контакт повторился между сессиями")
     if len(patterns) != len(records):
