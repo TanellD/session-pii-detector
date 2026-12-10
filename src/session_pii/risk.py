@@ -12,6 +12,7 @@ from tools.annotation_calculator import RED
 from .components import Fact
 from .models import EntityType, Model, RiskAssessment
 from .normalization import fact_value
+from .risk_slots import replace_person_slot
 
 NAME_PARTS = {'first_name', 'last_name', 'patronymic'}
 PAIRS = {frozenset(('first_name', 'last_name')): 'fi',
@@ -48,9 +49,11 @@ class RiskEvaluator:
 
     def assess(self, facts: tuple[Fact, ...], *, unknown: bool = False) -> RiskAssessment:
         # Для человека повтор типа обновляет активное значение, не добавляет вес.
-        # Неизвестные факты не считаем одним лицом: удаляем только точные повторы.
+        # PERSON занимает один обновляемый слот, остальные неизвестные факты
+        # не считаем одним лицом: для них удаляем только точные повторы.
         personal = tuple(f for f in facts if not f.service_contact)
         if unknown:
+            personal = replace_person_slot(personal)
             active = {(f.type, fact_value(f.type, f.value)): f for f in personal}
             kinds = [f.type for f in active.values()]
         else:
