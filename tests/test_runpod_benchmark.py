@@ -74,6 +74,25 @@ class RunpodBenchmarkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'manifest-pinned file'):
                 self.invoke('--mode', 'real-ner', '--dry-run')
 
+    def test_local_weights_are_part_of_resume_identity(self):
+        weights = self.base / 'weights.json'
+        model = dict(version='context-nb-v1', counts={'1': 2}, tokens={'1': {'type=first_name': 2}})
+        runner.write(weights, model)
+        args = ['runner', '--package', str(self.package), '--run', str(self.run),
+                '--linker', 'context_nb_linker:load', '--linker-weights', str(weights),
+                '--no-local-cache', '--mode', 'gold']
+        with patch.object(sys, 'argv', args), contextlib.redirect_stdout(io.StringIO()):
+            runner.main()
+        metrics = runner.read(self.run / 'baseline-metrics.json')
+        self.assertEqual(metrics['linker']['counts']['tp'], 1)
+        self.assertEqual(metrics['timing']['fresh_calls'], 2)
+        self.assertFalse((self.run / 'request-cache').exists())
+        model['counts']['1'] = 3
+        runner.write(weights, model)
+        with patch.object(sys, 'argv', [*args, '--resume']):
+            with self.assertRaisesRegex(ValueError, 'unchanged identity'):
+                runner.main()
+
     def test_api_path_uses_contract_own_history_and_guards_resume(self):
         sent = []
 

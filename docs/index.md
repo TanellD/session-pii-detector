@@ -29,6 +29,7 @@
 
 ## Команда и дальнейшая работа
 
+- [Выбор линкера после MVP и проверка на новых диалогах](experiments/2026-12-12-linker-selection.md).
 - [Вклад команды](project/team.md), [результаты и следующие шаги](project/roadmap.md).
 - [Открытые задачи](https://github.com/TanellD/session-pii-detector/issues), [правила работы](../CONTRIBUTING.md).
 
