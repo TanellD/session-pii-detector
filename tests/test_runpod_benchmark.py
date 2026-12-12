@@ -62,6 +62,18 @@ class RunpodBenchmarkTests(unittest.TestCase):
         self.assertEqual(plan['sessions'], 1)
         self.assertFalse(self.run.exists())
 
+    def test_gold_mode_works_without_a_ner_export(self):
+        manifest_path = self.package / 'manifest.json'
+        manifest = runner.read(manifest_path)
+        ner = 'validation/inputs/ner.jsonl'
+        del manifest['files'][ner]
+        (self.package / ner).unlink()
+        runner.write(manifest_path, manifest)
+        with patch.object(runner, 'ChatCompletion', side_effect=AssertionError('Network must not be constructed')):
+            self.assertEqual(json.loads(self.invoke('--mode', 'gold', '--dry-run'))['sessions'], 1)
+            with self.assertRaisesRegex(ValueError, 'manifest-pinned file'):
+                self.invoke('--mode', 'real-ner', '--dry-run')
+
     def test_api_path_uses_contract_own_history_and_guards_resume(self):
         sent = []
 

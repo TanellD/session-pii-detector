@@ -102,12 +102,15 @@ def summarize(run):
     calls = [c for outcome in predictions + failures for c in outcome.get('calls', [])]
     fresh = [c for c in calls if not c['cache_hit']]
     durations = sorted(c['seconds'] for c in fresh)
+    is_remote = read(run/'identity.json')['linker'] == 'openai-compatible'
+    timing_scope = ('all attempted linker HTTP calls including failed sessions; cache hits excluded' if is_remote
+                    else 'local linker callable only; cache hits excluded')
     def percentile(q):
         return durations[max(0, math.ceil(q * len(durations)) - 1)] if durations else None
     report['timing'] = dict(calls=len(calls), fresh_calls=len(fresh),
         response_received=sum(c.get('response_received', True) for c in fresh),
         p50_seconds=percentile(.50), p95_seconds=percentile(.95), p99_seconds=percentile(.99),
-        quantile_method='nearest-rank', scope='all attempted linker HTTP calls including failed sessions; cache hits excluded')
+        quantile_method='nearest-rank', scope=timing_scope)
     dated = [c for c in fresh if c.get('started_at')]
     if dated:
         first = min(dated, key=lambda c: c['started_at'])
@@ -132,6 +135,10 @@ def main():
     parser.add_argument('--mode', choices=['gold', 'real-ner'], default='real-ner')
     methods = parser.add_mutually_exclusive_group()
     methods.add_argument('--linker', help='module:function; callable(request_dict) -> assignments_dict')
+    parser.add_argument('--linker-weights', type=Path,
+                        help='JSON для локального линкера; --linker задаёт фабрику predict')
+    parser.add_argument('--no-local-cache', action='store_true',
+                        help='Измерять каждый вызов локального линкера')
     methods.add_argument('--api-config', type=Path, help='OpenAI-compatible endpoint, модель и лимиты')
     parser.add_argument('--deployment-id', help='Не секрет: revision весов + версия backend + dtype')
     parser.add_argument('--env-file', type=Path, default=ROOT/'../../.env')
@@ -143,7 +150,8 @@ def main():
     parser.add_argument('--policy', type=Path)
     parser.add_argument('--context-messages', type=int, default=3)
     parser.add_argument('--resume', action='store_true')
-    parser.add_argument('--session-workers', type=int, default=1, help='??????????? ?????? ???????????; ????????? ?????? ?????? ?? ???????')
+    parser.add_argument('--session-workers', type=int, default=1,
+                        help='Число параллельных сессий; сообщения внутри сессии идут последовательно')
     args = parser.parse_args()
     run = args.run.resolve()
     if not run.is_relative_to(ROOT/'data'):
@@ -153,6 +161,8 @@ def main():
         return
     if not args.package or not (args.linker or args.api_config):
         parser.error('Need --package and either --linker or --api-config')
+    if (args.linker_weights or args.no_local_cache) and not args.linker:
+        parser.error('--linker-weights and --no-local-cache require --linker')
     if args.session_workers < 1:
         parser.error('--session-workers must be positive')
     if args.limit is not None and args.limit <= 0:
@@ -163,6 +173,9 @@ def main():
     manifest = read(package/'manifest.json')
     if manifest.get('synthetic_only') is not True:
         raise ValueError('Only explicitly synthetic packages are allowed')
+    ner_path = f'{args.split}/inputs/ner.jsonl'
+    if args.mode == 'real-ner' and ner_path not in manifest['files']:
+        raise ValueError('Real-NER mode requires a manifest-pinned file: '+ner_path)
     for name, digest in manifest['files'].items():
         if sha(package/name) != digest:
             raise ValueError('Package file checksum mismatch: '+name)
@@ -173,6 +186,9 @@ def main():
         module_name, function_name = args.linker.split(':', 1)
         module = importlib.import_module(module_name)
         predict = getattr(module, function_name)
+        if args.linker_weights:
+            weights = args.linker_weights.read_bytes()
+            predict = predict(json.loads(weights))
     policy_path = args.policy or package/'baseline-policy.json'
     policy = RiskPolicy.model_validate(read(policy_path))
     source_path = package/args.split/'targets/snapshot.json'
@@ -183,8 +199,14 @@ def main():
     if args.limit:
         source['records'] = source['records'][:args.limit]
     inputs = {r['session_id']: r for r in read(package/args.split/'inputs/sessions.json')}
-    ner = {r['session_id']: r for r in (json.loads(line) for line in
-            (package/args.split/'inputs/ner.jsonl').read_text(encoding='utf-8').splitlines())}
+    ner = {}
+    if args.mode == 'real-ner':
+        with (package/ner_path).open(encoding='utf-8') as stream:
+            for line in stream:
+                row = json.loads(line)
+                ner[row['session_id']] = row
+        if missing := {r['session_id'] for r in source['records']} - ner.keys():
+            raise ValueError(f'Frozen NER is missing for {len(missing)} selected sessions')
     identity = dict(package_sha256=sha(package/'manifest.json'), split=args.split, mode=args.mode,
                     linker=args.linker or 'openai-compatible', policy_sha256=sha(policy_path),
                     context_messages=args.context_messages, runner_sha256=sha(Path(__file__)),
@@ -198,6 +220,10 @@ def main():
                         prompt_sha256=hashlib.sha256(GemmaLinker(settings).system_prompt.encode()).hexdigest())
     else:
         identity['linker_module_sha256'] = sha(Path(module.__file__))
+        if args.linker_weights:
+            identity['weights_sha256'] = hashlib.sha256(weights).hexdigest()
+        if args.no_local_cache:
+            identity['local_cache'] = False
     if args.dry_run:
         print(json.dumps(dict(status='dry-run', sessions=len(source['records']),
                               identity=identity, api_called=False), ensure_ascii=False))
@@ -246,7 +272,7 @@ def main():
                     calls.append(call)
             key = hashlib.sha256(json.dumps(request, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             cache = run/'request-cache'/(key+'.json')
-            hit = cache.exists()
+            hit = not args.no_local_cache and cache.exists()
             start = time.perf_counter()
             if hit:
                 saved = read(cache)
@@ -257,7 +283,8 @@ def main():
             else:
                 response = predict(request)
                 elapsed = time.perf_counter()-start
-                write(cache, dict(request=request, response=response, seconds=elapsed))
+                if not args.no_local_cache:
+                    write(cache, dict(request=request, response=response, seconds=elapsed))
             calls.append(dict(seconds=elapsed, cache_hit=hit, message_id=request['message']['message_id']))
             return dict(choices=[dict(finish_reason='stop', message=dict(content=json.dumps(response)))])
 
