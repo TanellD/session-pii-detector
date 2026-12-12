@@ -134,7 +134,7 @@ def extraction(gold, predictions):
                 by_type={t: score(c['tp'], c['fp'], c['fn']) for t,c in sorted(types.items())})
 
 
-def pairwise(documents, predictions):
+def pairwise(documents, predictions, *, attribute_type=None):
     counts = Counter()
     excluded = eligible = 0
     for doc, pred in zip(documents, predictions):
@@ -143,6 +143,10 @@ def pairwise(documents, predictions):
         eligible += len(selected)
         excluded += len(pred) - len(selected)
         for i,j in itertools.combinations(selected, 2):
+            if attribute_type is not None and attribute_type not in (
+                doc['entities'][i]['type'], doc['entities'][j]['type']
+            ):
+                continue
             g = bool(set(owner_ids(doc['entities'][i]['person_id'])) & set(owner_ids(doc['entities'][j]['person_id'])))
             p = bool(set(owner_ids(pred[i]['person_id'])) & set(owner_ids(pred[j]['person_id'])))
             counts['tp' if g and p else 'fn' if g else 'fp' if p else 'tn'] += 1

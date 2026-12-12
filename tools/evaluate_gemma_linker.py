@@ -28,7 +28,7 @@ FAMILIES=['different_people','shared_phone_personal_email','shared_address',
           'unknown_contact_pair','late_owner_remention','service_contacts']
 
 
-def matched_linker_metrics(docs, predictions):
+def matched_linker_metrics(docs, predictions, *, attribute_type=None):
     """Линковка только exact type-aware спанов; пропуски NER считаются отдельно."""
     gold_subset, predicted_subset = [], []
     matched = total = 0
@@ -39,7 +39,7 @@ def matched_linker_metrics(docs, predictions):
         predicted_subset.append([by_key[key(entity)] for entity in rows])
         matched += len(rows)
         total += len(doc['entities'])
-    return dict(**pairwise(gold_subset, predicted_subset),
+    return dict(**pairwise(gold_subset, predicted_subset, attribute_type=attribute_type),
         matched_mentions=matched, gold_mentions_in_completed_sessions=total,
         scope='pairwise on exact type-aware matched spans in completed sessions; NER misses and extras scored separately')
 
