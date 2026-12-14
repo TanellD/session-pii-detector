@@ -72,8 +72,10 @@ class Pipeline:
                                 mention_keys=tuple(MentionKey(session_id=session_id, session_epoch=session_epoch,
                                   message_id=message.message_id, mention_id=o.mention_id) for o in span.provenance))
                          for n,(span,person,flag) in enumerate(zip(ordered,linked.person_ids,service_contacts),1))
-        new = tuple(Fact(e.type, message.text[e.start:e.end], e.person_id, e.id, message.message_id, e.service_contact, e.provenance, e.mention_keys)
-                    for e in entities)
+        evidence = linked.evidence or (None,) * len(entities)
+        new = tuple(Fact(e.type, message.text[e.start:e.end], e.person_id, e.id, message.message_id,
+                         e.service_contact, e.provenance, e.mention_keys, quote)
+                    for e, quote in zip(entities, evidence, strict=True))
         all_facts = facts+new
         people = defaultdict(list)
         unknown = []

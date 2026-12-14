@@ -5,6 +5,7 @@
 ## Запуск и устройство MVP
 
 - [Актуальный запуск: режимы, политики и ограничения](api/mvp-current.md).
+- [Экспериментальный линкер GLiNER2.5 Decide без дообучения](experiments/2026-12-14-gliner25-zero.md).
 - [Docker runtime v2: API, модели и тайминги](api/docker-service-v2.md).
 - [Skill запуска и тестирования](../skills/session-pii-mvp/SKILL.md).
 - [Релиз MVP](https://github.com/TanellD/session-pii-detector/releases/tag/v0.1.0-mvp).

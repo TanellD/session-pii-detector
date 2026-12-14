@@ -1,5 +1,5 @@
 """Точки подключения NER, regexp и линкера. Здесь заменять заглушки."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from .models import Candidate, Message, Span, MentionOrigin, MentionKey
@@ -15,6 +15,7 @@ class Fact:
     service_contact: bool = False
     provenance: tuple[MentionOrigin, ...] = ()
     mention_keys: tuple[MentionKey, ...] = ()
+    linker_evidence: str | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ class LinkResult:
     reasons: tuple[str, ...] = ()
     # Необязательно: маска служебных phone/email, исключаемых из риска.
     service_contacts: tuple[bool, ...] = ()
+    evidence: tuple[str, ...] = field(default=(), repr=False)
 
 
 class Detector(Protocol):

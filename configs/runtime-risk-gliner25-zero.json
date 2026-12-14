@@ -1,0 +1,27 @@
+{
+  "version": "gliner25-zero-v1",
+  "person_threshold": 0.5,
+  "unknown_threshold": 0.5,
+  "weights": {
+    "address": 0.45,
+    "age": 0.05,
+    "bank_card": 1.0,
+    "email": 0.3,
+    "fi": 0.3,
+    "fio": 0.3,
+    "first_name": 0.1,
+    "fo": 0.3,
+    "geography": 0.15,
+    "individual_inn": 1.0,
+    "io": 0.3,
+    "last_name": 0.2,
+    "occupation": 0.35,
+    "organization": 0.1,
+    "passport": 1.0,
+    "patronymic": 0.1,
+    "person": 0.1,
+    "phone": 0.25,
+    "sex": 0.2,
+    "snils": 1.0
+  }
+}

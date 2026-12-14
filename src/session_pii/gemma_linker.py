@@ -306,7 +306,10 @@ def build_linker():
         return StubLinker()
     if mode=='gemma':
         return GemmaLinker()
+    if mode=='gliner25':
+        from .gliner25_linker import load_linker
+        return load_linker(os.environ.get('PII_GLINER25_DIR'))
     if mode=='random':
         from .random_linker import RandomLinker
         return RandomLinker(int(os.environ.get('PII_LINKER_SEED','0')))
-    raise ValueError('PII_LINKER_MODE must be stub, random or gemma')
+    raise ValueError('PII_LINKER_MODE must be stub, random, gliner25 or gemma')

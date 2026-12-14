@@ -31,7 +31,11 @@ def read(path):
 
 
 def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def api_settings(path, env_file=None, dry_run=False):
@@ -135,6 +139,7 @@ def main():
     parser.add_argument('--mode', choices=['gold', 'real-ner'], default='real-ner')
     methods = parser.add_mutually_exclusive_group()
     methods.add_argument('--linker', help='module:function; callable(request_dict) -> assignments_dict')
+    methods.add_argument('--gliner25-dir', type=Path, help='Локальная модель GLiNER2.5 Decide (zero-shot)')
     parser.add_argument('--linker-weights', type=Path,
                         help='JSON для локального линкера; --linker задаёт фабрику predict')
     parser.add_argument('--no-local-cache', action='store_true',
@@ -159,8 +164,8 @@ def main():
     if args.report_only:
         print(json.dumps(summarize(run), ensure_ascii=False))
         return
-    if not args.package or not (args.linker or args.api_config):
-        parser.error('Need --package and either --linker or --api-config')
+    if not args.package or not (args.linker or args.api_config or args.gliner25_dir):
+        parser.error('Need --package and --linker, --gliner25-dir or --api-config')
     if (args.linker_weights or args.no_local_cache) and not args.linker:
         parser.error('--linker-weights and --no-local-cache require --linker')
     if args.session_workers < 1:
@@ -214,7 +219,17 @@ def main():
                         'src/session_pii/normalization.py', 'src/session_pii/gemma_linker.py', 'src/session_pii/risk.py']})
     identity['session_workers'] = args.session_workers
     identity['selected_session_ids'] = [row['session_id'] for row in source['records']]
-    if settings:
+    native = None
+    if args.gliner25_dir:
+        from session_pii import gliner25_linker
+        identity.update(linker='gliner25-zero', linker_module_sha256=sha(Path(gliner25_linker.__file__)),
+                        cutoff=gliner25_linker.CUTOFF, context_messages=0,
+                        checkpoint={name: sha(args.gliner25_dir/name) for name in (
+                            'model.safetensors', 'config.json', 'encoder_config/config.json',
+                            'tokenizer.json', 'tokenizer_config.json')})
+        if not args.dry_run:
+            native = gliner25_linker.load_linker(args.gliner25_dir)
+    elif settings:
         identity.update(api_config_sha256=sha(args.api_config), deployment_id=args.deployment_id,
                         model=settings.model, assignment_schema=settings.assignment_schema,
                         prompt_sha256=hashlib.sha256(GemmaLinker(settings).system_prompt.encode()).hexdigest())
@@ -288,8 +303,20 @@ def main():
             calls.append(dict(seconds=elapsed, cache_hit=hit, message_id=request['message']['message_id']))
             return dict(choices=[dict(finish_reason='stop', message=dict(content=json.dumps(response)))])
 
-        linker = GemmaLinker(settings or GemmaSettings(api_key='offline-unused', base_url='http://localhost',
-                            context_messages=args.context_messages), complete=complete)
+        if native is not None:
+            class TimedLinker:
+                def link(self, message, candidates, known_facts):
+                    start = time.perf_counter()
+                    try:
+                        return native.link(message, candidates, known_facts)
+                    finally:
+                        if candidates:
+                            calls.append(dict(seconds=time.perf_counter()-start, cache_hit=False,
+                                              message_id=message.message_id))
+            linker = TimedLinker()
+        else:
+            linker = GemmaLinker(settings or GemmaSettings(api_key='offline-unused', base_url='http://localhost',
+                                context_messages=args.context_messages), complete=complete)
         # One prompt/parser for local methods and configured OpenAI-compatible endpoints.
         detector = FrozenDetector(ner[sid] if args.mode == 'real-ner' else gold_input(row['gold']))
         pipeline = Pipeline(detector, EmptyDetector(), linker, RiskEvaluator(policy))
