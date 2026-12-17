@@ -19,7 +19,7 @@ def sample_resources(source, project, output, stopped):
             "-p",
             project,
             "-f",
-            "compose.yaml",
+            "compose.runtime.yaml",
             "-f",
             "compose.gliner.yaml",
             "ps",

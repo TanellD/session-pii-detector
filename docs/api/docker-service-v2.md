@@ -1,5 +1,7 @@
 # Docker-сервис v2: сборка, API и тайминги
 
+> По умолчанию в рабочей ветке запускается [GLiNER 2.5 с профилями](profile-runtime.md). Ниже описан отдельный режим совместимости MVP. Для тега `v0.1.0-mvp` используйте его исходный `compose.yaml`.
+
 Актуальная точка входа: [запуск MVP и выбор зафиксированных политик](mvp-current.md).
 Runtime v2 включён в текущий код; отдельная старая ветка `feat/docker-service-v2` для запуска не требуется.
 PR #55 включён в main; зафиксированная версия MVP определяется тегом `v0.1.0-mvp`.
@@ -14,7 +16,7 @@ epoch, порядок сообщений и retry, а тот же интерфе
 Поток: HTTP → состояние сессии → regex + GLiNER → RevisedAdapter v2 →
 нормализация пересечений → линкер → RiskEvaluator → коммит состояния → ответ.
 
-- По умолчанию Compose: regex + v2, линкер bypass, базовая политика runtime-risk-v2.
+- В compose.runtime.yaml: regex + v2, линкер bypass, базовая политика runtime-risk-v2.
 - GLiNER запускается отдельным Docker target и получает подготовленные веса read-only.
 - Gemma использует прежний PROMPT и JSON-контракт, окно предыдущих сообщений и
   накопленные факты. Его ключ передаётся через окружение, не включается в образ.
@@ -52,7 +54,7 @@ docker compose version
 ```powershell
 $env:PII_HOST_PORT='8020'
 $env:PII_LINKER_MODE='bypass'
-docker compose -p pii-docker-v2 up --build -d --wait
+docker compose -p pii-docker-v2 -f compose.runtime.yaml up --build -d --wait
 ```
 
 Swagger: http://127.0.0.1:8020/docs. API:
@@ -125,7 +127,7 @@ python -m venv .venv-model
 docker volume create pii-docker-service-v2-gliner-model
 $modelHostDirectory = (Resolve-Path outputs/gliner-docker).Path
 docker run --rm --user 0 --mount "type=bind,source=$modelHostDirectory,target=/source,readonly" --mount 'type=volume,source=pii-docker-service-v2-gliner-model,target=/target' --entrypoint python session-pii:service-v2-runtime -c "from pathlib import Path; import shutil; t=Path('/target'); assert not any(t.iterdir()), 'Model volume is not empty'; shutil.copytree('/source',t,dirs_exist_ok=True)"
-docker compose -p pii-docker-v2 -f compose.yaml -f compose.gliner.yaml up --build -d --wait --wait-timeout 240
+docker compose -p pii-docker-v2 -f compose.runtime.yaml -f compose.gliner.yaml up --build -d --wait --wait-timeout 240
 ```
 
 Runtime-путь копии — /models/gliner; `PII_MODEL_VOLUME` позволяет выбрать другой
@@ -185,7 +187,7 @@ PII_LINKER_MODE=gemma, затем пересоздать контейнер то
 
 ```powershell
 $env:PII_RISK_POLICY='/app/configs/runtime-risk-gemma-validation-joint.json'
-docker compose -p pii-docker-v2 up -d --force-recreate
+docker compose -p pii-docker-v2 -f compose.runtime.yaml up -d --force-recreate
 ```
 
 Для модельного режима при пересоздании сохранять оба `-f` файла Compose.
@@ -215,11 +217,11 @@ analysis_excluding_linker_ms — analysis минус всю стадию linker,
 
 `PII_LOG_SAMPLE_RATE=1` логирует все успешные запросы; можно задать долю 0–1.
 Ошибки и fallback не семплируются. Долю фиксировать в отчёте: логирование само
-влияет на нагрузку. Docker json-file ротируется, настройки в compose.yaml.
+влияет на нагрузку. Docker json-file ротируется, настройки в compose.runtime.yaml.
 Служебные строки Uvicorn/библиотек при startup не обязаны иметь JSON-формат.
 
 ```powershell
-docker compose -p pii-docker-v2 logs -f pii-service
+docker compose -p pii-docker-v2 -f compose.runtime.yaml logs -f pii-service
 ```
 
 ## Подготовка к внешним замерам
@@ -237,7 +239,7 @@ HTTP 503 OVERLOADED. PII_TORCH_THREADS управляет CPU модели. Пр
 Остановить проект без удаления модельного volume:
 
 ```powershell
-docker compose -p pii-docker-v2 down
+docker compose -p pii-docker-v2 -f compose.runtime.yaml down
 ```
 
 Для модельного режима использовать те же `-f` файлы, что при запуске.
@@ -246,8 +248,8 @@ docker compose -p pii-docker-v2 down
 
 ```powershell
 python -X utf8 -m unittest discover -s tests/service -q
-docker compose config --quiet
-docker compose -f compose.yaml -f compose.gliner.yaml config --quiet
+docker compose -f compose.runtime.yaml config --quiet
+docker compose -f compose.runtime.yaml -f compose.gliner.yaml config --quiet
 ```
 
 Результаты текущих проверок и ограничения Docker-сборки:

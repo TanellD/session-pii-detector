@@ -48,6 +48,11 @@ def runtime_linker():
     fallback = os.environ.get('PII_LINKER_FALLBACK', 'error')
     if fallback not in {'error', 'unknown'}:
         raise ValueError('PII_LINKER_FALLBACK must be error or unknown')
+    if os.environ.get('PII_LINKER_MODE', 'profile') == 'profile':
+        if fallback != 'error':
+            raise ValueError('The profile linker requires PII_LINKER_FALLBACK=error')
+        from .profile_runtime import ProfileRuntime
+        return ProfileRuntime()
     primary = (BypassLinker(float(os.environ.get('PII_BENCHMARK_LINKER_DELAY_MS', '0')))
                if os.environ.get('PII_LINKER_MODE') == 'bypass' else build_linker())
     return FallbackLinker(primary) if fallback == 'unknown' and not isinstance(primary, BypassLinker) else primary

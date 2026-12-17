@@ -1,6 +1,7 @@
+ARG PROFILE_BASE=gliner
 FROM python:3.12-slim AS runtime
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
+ENV PII_LINKER_MODE=bypass PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/src:/app \
     HF_HUB_OFFLINE=1 \
@@ -35,4 +36,16 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
     && pip install --no-cache-dir -r requirements-gliner-cpu.txt
 USER 10001
 
-FROM runtime AS default
+FROM ${PROFILE_BASE} AS profile
+USER root
+RUN pip install --no-cache-dir gliner2==2.2.0 peft==0.17.1 accelerate==1.10.1 protobuf \
+    && pip check
+COPY src/session_pii ./src/session_pii
+COPY tools/russian_profile_linker.py ./tools/
+COPY tools/checkpoint_runtime/profile_decide.py ./tools/checkpoint_runtime/
+COPY configs/profile-checksums.json ./configs/
+ENV PII_LINKER_MODE=profile PII_DETECTOR_MODE=gliner PII_ADAPTER_REVISION=v2 \
+    PII_MODEL_DIR=/models/gliner PII_GLINER25_DIR=/models/base PII_PROFILE_BUNDLE=/models/bundle
+USER 10001
+
+FROM profile AS default

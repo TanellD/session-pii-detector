@@ -1,0 +1,15 @@
+{
+  "base": {
+    "config.json": "aa29cd584316b61b0bfed94d03ee1cfdaf28b46a37686293742929c49b8bd2f7",
+    "encoder_config/config.json": "d0ebbcb8b458e285a39e12cc315cbaf3d1c6f631e7281e6b22dd5b4071183f83",
+    "model.safetensors": "9efe0f88c99f2aa794452e9559dc60e98d60d9fa2bf1b60cf2710411b6da5b4e",
+    "tokenizer.json": "c62446df87ae18ec98b133f8f84fc449a07cc89bbf8ef192a4cb5f9c53777a7a",
+    "tokenizer_config.json": "5ffea03a9a2f59efeb6e7bf6e47a41f12a972e280dc30ff73eed177fb2f0475e"
+  },
+  "bundle": {
+    "head.pt": "4d16599f733bcf2f11252ed7499ead94b20ff4b393714f09b15ed1fdcffb3eae",
+    "linker.json": "35a73d5094bb817a7bcd2163a65b59ff901abca08391456127e378ba7a34912e",
+    "profile.json": "c0041563622fa7dfdb679a147f9a225ee16342bf9d63255b373dcc99a946321f",
+    "risk.json": "126281b94ea2b436c0e3a12e8c5c85113d33993d600ba621dde93ff910eb3fda"
+  }
+}

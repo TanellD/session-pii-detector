@@ -1,4 +1,4 @@
-﻿"""Локальный Decide с профилями. Состояние возвращается вызывающему сервису."""
+"""Локальный Decide с профилями. Состояние возвращается вызывающему сервису."""
 from dataclasses import dataclass
 import json
 import math
@@ -8,8 +8,13 @@ import re
 from threading import Lock
 
 from tools.russian_profile_linker import ProfileLinker
-from .components import LinkResult
-from .risk import NAME_PARTS, RiskEvaluator, RiskPolicy
+if __package__ == 'tools.checkpoint_runtime':
+    from session_pii.components import LinkResult
+    from session_pii.risk import NAME_PARTS, RiskEvaluator, RiskPolicy
+else:
+    # Архивный стенд загружает свою версию API как отдельный пакет.
+    from .components import LinkResult
+    from .risk import NAME_PARTS, RiskEvaluator, RiskPolicy
 
 TASK = "Кому принадлежат два выделенных атрибута?"
 LABELS = ("одному человеку", "разным людям")
