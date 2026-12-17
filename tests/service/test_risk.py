@@ -12,6 +12,7 @@ from session_pii.models import Verdict, Message
 from session_pii.pipeline import Pipeline
 from session_pii.risk import RiskEvaluator, RiskPolicy
 from session_pii.components import DetectionResult, LinkResult
+from session_pii.risk_slots import replace_person_slot
 
 
 def facts(*types, person='p1'):
@@ -67,6 +68,39 @@ class RiskTests(unittest.TestCase):
         self.assertFalse(result.rules)
         self.assertEqual(evaluator.assess(facts('phone','email')).rules,
                          ('combination_rule','score_rule'))
+
+    def test_unknown_person_uses_latest_slot_without_accumulation(self):
+        policy = self.evaluator.policy.model_copy(update={
+            'unknown_threshold': 1.2,
+            'weights': {**self.evaluator.policy.weights, 'person': 0.25}})
+        history = facts(*(['person']*8), person=None)
+        self.assertEqual(replace_person_slot(history), history[-1:])
+        result = RiskEvaluator(policy).assess(history, unknown=True)
+        self.assertEqual(result.risk_score, 0.25)
+        self.assertFalse(result.rules)
+
+    def test_person_slot_does_not_collapse_other_unknown_attributes(self):
+        history = facts('person','email','person','email',person=None)
+        self.assertEqual([f.type for f in replace_person_slot(history)], ['email','person','email'])
+        policy = self.evaluator.policy.model_copy(update={
+            'weights': {**self.evaluator.policy.weights, 'person': 0.25}})
+        result = RiskEvaluator(policy).assess(history,unknown=True)
+        self.assertEqual(result.risk_score, 0.85)
+
+    def test_person_slot_preserves_known_name_replacement_and_contact_rules(self):
+        result = self.evaluator.assess(facts('first_name','last_name','email'))
+        self.assertEqual(result.risk_score, 0.6)
+        self.assertIn('combination_rule',result.rules)
+
+    def test_service_person_does_not_replace_personal_slot_or_mutate_history(self):
+        personal = Fact('person','Тестомир',None,'e1',1)
+        service = Fact('person','оператор',None,'e2',2,True)
+        history = (personal,service)
+        self.assertEqual(replace_person_slot(history),history)
+        policy = self.evaluator.policy.model_copy(update={
+            'weights': {**self.evaluator.policy.weights, 'person': 0.25}})
+        self.assertEqual(RiskEvaluator(policy).assess(history,unknown=True).risk_score,0.25)
+        self.assertEqual(history,(personal,service))
 
     def test_not_every_orange_pair_is_qualitative_combination(self):
         result = self.evaluator.assess(facts('address','phone'))
