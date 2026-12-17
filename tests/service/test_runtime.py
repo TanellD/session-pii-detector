@@ -63,7 +63,8 @@ class RuntimeTests(unittest.TestCase):
         return self.state
 
     def test_default_stubs_are_explicitly_incomplete(self):
-        client = TestClient(create_app(detector_settings=DetectorSettings(mode="stub")))
+        from session_pii.components import StubLinker
+        client = TestClient(create_app(detector_settings=DetectorSettings(mode="stub"), linker=StubLinker()))
         state = client.post('/v1/sessions',json={'session_id':'synthetic'}).json()
         result = client.post('/v1/analyze',json=self.payload('Моя почта testimir@example.invalid.',state)).json()
         self.assertFalse(result['verdict']['session_alert'])

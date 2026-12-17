@@ -4,6 +4,8 @@
 
 ## После MVP
 
+- [Запуск сервиса с GLiNER 2.5 и профилями](api/profile-runtime.md)
+
 - [Чекпоинт, презентация и команды проверки](../deliverables/03-improvements-2026-12-15/README.md)
 - [Черновик статьи для Хабра о сессионном сервисе](project/drafts/habr-session-pii.md)
 - [Сравнение линкеров](experiments/2026-12-17-final-linker-v2.md) и [нагрузка HTTP API](experiments/2026-12-17-checkpoint-length-http.md)

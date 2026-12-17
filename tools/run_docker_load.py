@@ -839,7 +839,7 @@ def main() -> int:
 
     compose_files = [ROOT / name for name in args.compose_file]
     if not compose_files:
-        compose_files = [ROOT / "compose.yaml"]
+        compose_files = [ROOT / "compose.runtime.yaml"]
     if args.gliner:
         compose_files.append(ROOT / "compose.gliner.yaml")
 

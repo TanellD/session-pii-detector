@@ -28,6 +28,7 @@ def create_app(*, ner=None, regexp=None, linker=None, evaluator: RiskEvaluator |
     pipeline = Pipeline(ner if ner is not None else StubNER(),
                         regexp if regexp is not None else StubRegexp(),
                         linker if linker is not None else runtime_linker(), evaluator)
+    linker_mode = os.environ.get('PII_LINKER_MODE', 'profile') if linker is None else 'injected'
     service = SessionService(pipeline,settings)
     ready = {'value': False}
     @asynccontextmanager
@@ -36,9 +37,14 @@ def create_app(*, ner=None, regexp=None, linker=None, evaluator: RiskEvaluator |
         start = time.perf_counter()
         if initialize:
             await run_in_threadpool(initialize)
+        if linker_mode == 'profile':
+            if evaluator is not None or os.environ.get('PII_RISK_POLICY'):
+                raise ValueError('Profile mode requires the bundled risk policy')
+            pipeline.evaluator = await run_in_threadpool(pipeline.linker.initialize)
+            pipeline.policy_version = pipeline.evaluator.policy.version
         ready['value'] = True
         emit('startup', detector_mode=detection.mode, adapter_revision=detection.adapter_revision,
-             linker_mode=os.environ.get('PII_LINKER_MODE', 'stub'), policy_version=pipeline.policy_version,
+             linker_mode=linker_mode, policy_version=pipeline.policy_version,
              warmup_ms=round((time.perf_counter()-start)*1000, 3))
         yield
         ready['value'] = False
@@ -107,7 +113,7 @@ def create_app(*, ner=None, regexp=None, linker=None, evaluator: RiskEvaluator |
         return JSONResponse(status_code=200 if ready['value'] else 503, content=dict(
             status='ready' if ready['value'] else 'starting', mode=detection.mode,
             adapter_revision=detection.adapter_revision, policy_version=pipeline.policy_version,
-            linker_mode=os.environ.get('PII_LINKER_MODE', 'stub'),
+            linker_mode=linker_mode,
             settings=dict(max_inflight=max_inflight, log_sample_rate=sample_rate,
                           linker_fallback=os.environ.get('PII_LINKER_FALLBACK', 'error'),
                           torch_threads=int(os.environ.get('PII_TORCH_THREADS', '2')),

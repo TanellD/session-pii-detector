@@ -31,3 +31,8 @@
 !benchmarks/pii_smoke/regex_detector.py
 !benchmarks/pii_smoke/phone_format.py
 !benchmarks/pii_smoke/prepare.py
+
+!tools/russian_profile_linker.py
+!tools/checkpoint_runtime/
+!tools/checkpoint_runtime/profile_decide.py
+!configs/profile-checksums.json

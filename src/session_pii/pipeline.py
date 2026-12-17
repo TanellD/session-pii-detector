@@ -1,6 +1,6 @@
 """Новое сообщение → NER/regexp → проверка/дедупликация → линкер → правила."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from tools.annotation_contract import validate
 from tools.ownership import owner_ids
@@ -18,6 +18,7 @@ class Step:
     facts: tuple[Fact, ...]
     verdict: Verdict
     suppressed: tuple[SuppressedSpan, ...] = ()
+    linker_state: object | None = field(default=None, repr=False)
 
 
 class Pipeline:
@@ -29,7 +30,7 @@ class Pipeline:
 
     def process(self, message: Message, facts: tuple[Fact, ...], previous: Verdict, *,
                 session_id: str = "runtime", session_epoch: str = "runtime",
-                previous_messages: tuple[Message, ...] = ()) -> Step:
+                previous_messages: tuple[Message, ...] = (), linker_state=None) -> Step:
         candidates = {}
         incomplete = list(previous.incomplete_reasons)
         for name, detector in (('ner', self.ner), ('regexp', self.regexp)):
@@ -55,8 +56,13 @@ class Pipeline:
             self._validate(message, ordered, tuple(None for _ in ordered))
         contextual=getattr(self.linker,'link_with_context',None)
         with timed('linker'):
-            linked=(contextual(message,ordered,facts,previous_messages) if callable(contextual)
-                    else self.linker.link(message, ordered, facts))
+            advance = getattr(self.linker, 'advance', None)
+            if callable(advance):
+                linked, linker_state = advance(message, ordered, linker_state)
+            elif callable(contextual):
+                linked = contextual(message, ordered, facts, previous_messages)
+            else:
+                linked = self.linker.link(message, ordered, facts)
         if len(linked.person_ids) != len(ordered):
             raise ValueError('Linker must preserve entity count and order')
         if not linked.complete:
@@ -99,7 +105,7 @@ class Pipeline:
                           annotation_uncertain_ever=previous.annotation_uncertain_ever,
                           coverage_complete=not incomplete,incomplete_reasons=tuple(dict.fromkeys(incomplete)),
                           person_risks=assessments, unknown_risk=unknown_risk)
-        return Step(entities,all_facts,verdict,suppressed)
+        return Step(entities,all_facts,verdict,suppressed,linker_state)
 
     @staticmethod
     def _validate(message, spans, people):

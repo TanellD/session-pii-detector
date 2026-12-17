@@ -46,6 +46,7 @@ class Session:
     last_response: AnalyzeResponse | None = None
     message_history: tuple[MessageSummary, ...] = ()
     link_context: tuple[Message, ...] = ()
+    linker_state: object | None = field(default=None, repr=False)
     lock: RLock = field(default_factory=RLock)
 
 
@@ -107,6 +108,7 @@ class SessionService:
             entry.last_fingerprint,entry.last_response = None,None
             entry.message_history = ()
             entry.link_context = ()
+            entry.linker_state = None
             entry.expires_at = self.clock()+self.settings.ttl_seconds
             return self._snapshot(entry)
 
@@ -130,7 +132,7 @@ class SessionService:
             try:
                 step = self.pipeline.process(request.message,entry.facts,entry.verdict,
                                              session_id=entry.session_id,session_epoch=entry.epoch,
-                                             previous_messages=entry.link_context)
+                                             previous_messages=entry.link_context, linker_state=entry.linker_state)
             except Exception:
                 # Ошибка компонента может содержать исходный текст: наружу не передаём.
                 raise ServiceError(502,'PIPELINE_FAILURE',self._snapshot(entry)) from None
@@ -150,6 +152,7 @@ class SessionService:
             window=getattr(self.pipeline.linker,'context_window',0)
             entry.link_context=(entry.link_context+(request.message,))[-window:] if window else ()
             entry.facts,entry.verdict = step.facts,step.verdict
+            entry.linker_state = step.linker_state
             entry.last_fingerprint,entry.last_response = fingerprint,response
             entry.message_history += (summary,)
             entry.expires_at = self.clock()+self.settings.ttl_seconds

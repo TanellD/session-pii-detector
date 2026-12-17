@@ -1,5 +1,7 @@
 # Актуальный запуск MVP
 
+> По умолчанию в рабочей ветке запускается [GLiNER 2.5 с профилями](profile-runtime.md). Ниже описан отдельный режим совместимости MVP. Для тега `v0.1.0-mvp` используйте его исходный `compose.yaml`.
+
 Статус на 03.12.2026. Это точка входа для текущего runtime v2. Старые отчёты описывают свои версии экспериментов; их конфиги не являются настройками нового запуска по умолчанию.
 
 ## Что уже выполнено
@@ -22,7 +24,7 @@ $env:PII_HOST_PORT='8020'
 $env:PII_DETECTOR_MODE='regex'
 $env:PII_LINKER_MODE='bypass'
 $env:PII_RISK_POLICY='/app/configs/runtime-risk-policy.json'
-docker compose -p pii-mvp up --build -d --wait --wait-timeout 240
+docker compose -p pii-mvp -f compose.runtime.yaml up --build -d --wait --wait-timeout 240
 Invoke-RestMethod http://127.0.0.1:8020/readyz
 python -X utf8 tools/smoke_service.py --base-url http://127.0.0.1:8020 --expect-adapter
 ```
@@ -51,7 +53,7 @@ Swagger: http://127.0.0.1:8020/docs. Этот режим проверяет API,
 ```powershell
 $env:PII_LINKER_MODE='gemma'
 $env:PII_RISK_POLICY='/app/configs/runtime-risk-gemma-validation-joint.json'
-docker compose -p pii-mvp -f compose.yaml -f compose.gliner.yaml up --build -d --wait --wait-timeout 240
+docker compose -p pii-mvp -f compose.runtime.yaml -f compose.gliner.yaml up --build -d --wait --wait-timeout 240
 ```
 
 Конфиг `configs/linker-gemma-baseline.json` сохраняет модель, старый контракт, prompt и контекст исторической интеграции. Это выбор исследованной конфигурации; прежние метрики не гарантируют результат нового инференса.
@@ -65,7 +67,7 @@ docker compose -p pii-mvp -f compose.yaml -f compose.gliner.yaml up --build -d -
 ```powershell
 $env:PII_LINKER_CONFIG_HOST=(Resolve-Path data/local/linker-gigachat.json).Path
 $env:PII_RISK_POLICY='/app/configs/runtime-risk-gigachat-validation-joint.json'
-docker compose -p pii-mvp -f compose.yaml -f compose.gliner.yaml -f compose.linker.yaml up --build -d --wait --wait-timeout 240
+docker compose -p pii-mvp -f compose.runtime.yaml -f compose.gliner.yaml -f compose.linker.yaml up --build -d --wait --wait-timeout 240
 ```
 
 Overlay `compose.linker.yaml` подключает выбранный JSON read-only и передаёт ключ через переменную окружения с именем из конфига. `PII_LINKER_MODE=gemma` здесь является историческим именем общего OpenAI-совместимого адаптера; фактическая модель и `assignment_schema=array-v3` берутся из JSON. Проверьте readiness и один согласованный smoke перед потоком запросов. Ключ и настройка режима в терминале могут переопределять `.env`; не печатайте развёрнутый `docker compose config` с ключами.

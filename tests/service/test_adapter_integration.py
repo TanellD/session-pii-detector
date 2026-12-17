@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'src'), str(ROOT)]
 from fastapi.testclient import TestClient
 from session_pii.app import create_app
-from session_pii.components import DetectionResult, EmptyDetector, Fact, LinkResult
+from session_pii.components import StubLinker, DetectionResult, EmptyDetector, Fact, LinkResult
 from session_pii.detectors import AdapterDetector, DetectorSettings
 from session_pii.models import Message, Span
 from session_pii.risk import RiskEvaluator
@@ -21,7 +21,7 @@ class FixedLinker:
 class AdapterIntegrationTests(unittest.TestCase):
     def client(self, detector=None, linker=None):
         app = create_app(ner=detector, regexp=EmptyDetector() if detector else None,
-                         linker=linker)
+                         linker=linker if linker is not None else StubLinker())
         client = TestClient(app)
         state = client.post('/v1/sessions', json={'session_id': 'adapter-synthetic'}).json()
         return client, state
