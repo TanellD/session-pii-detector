@@ -1,0 +1,51 @@
+{
+  "name": "gliner-lora-profile-fp20-v1",
+  "validation_fp0_cap": 0.2,
+  "base": "fastino/gliner2.5-multi-v1",
+  "base_sha256": {
+    "config.json": "aa29cd584316b61b0bfed94d03ee1cfdaf28b46a37686293742929c49b8bd2f7",
+    "encoder_config/config.json": "d0ebbcb8b458e285a39e12cc315cbaf3d1c6f631e7281e6b22dd5b4071183f83",
+    "model.safetensors": "9efe0f88c99f2aa794452e9559dc60e98d60d9fa2bf1b60cf2710411b6da5b4e",
+    "tokenizer.json": "c62446df87ae18ec98b133f8f84fc449a07cc89bbf8ef192a4cb5f9c53777a7a",
+    "tokenizer_config.json": "5ffea03a9a2f59efeb6e7bf6e47a41f12a972e280dc30ff73eed177fb2f0475e"
+  },
+  "bundle_sha256": {
+    "head.pt": "4d16599f733bcf2f11252ed7499ead94b20ff4b393714f09b15ed1fdcffb3eae",
+    "adapter.pt": "2d988198894965026ab97b65d6a4fa12670f0116e44d8b6e58cee13a10840851",
+    "profile.json": "c0041563622fa7dfdb679a147f9a225ee16342bf9d63255b373dcc99a946321f",
+    "linker.json": "6a21b92a8b69e1684688715794d3b115c5383140fdcb19c0399b986a19ee4441",
+    "risk.json": "845520a8e1a96f13dcef8ab6f901cf23f04514f06975eefda98d043d4076caf4"
+  },
+  "linker": {
+    "lora": true,
+    "cutoff": 0.41,
+    "margin": 0
+  },
+  "risk": {
+    "version": "joint-owner-v1",
+    "person_threshold": 0.85,
+    "unknown_threshold": 0.5,
+    "weights": {
+      "address": 0.3,
+      "age": 0.05,
+      "bank_card": 1.0,
+      "email": 0.4,
+      "fi": 0.3,
+      "fio": 0.3,
+      "first_name": 0.05,
+      "fo": 0.3,
+      "geography": 0.05,
+      "individual_inn": 1.0,
+      "io": 0.3,
+      "last_name": 0.35,
+      "occupation": 0.05,
+      "organization": 0.2,
+      "passport": 1.0,
+      "patronymic": 0.35,
+      "person": 0.2,
+      "phone": 0.35,
+      "sex": 0.1,
+      "snils": 1.0
+    }
+  }
+}
