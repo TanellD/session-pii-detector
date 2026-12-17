@@ -8,6 +8,30 @@
 
 Проверка сервиса — `python tools/smoke_profile.py`. Для пилота рекомендуем наблюдение без блокировки. [Результаты эксперимента](docs/experiments/2026-12-17-final-linker-v2.md) получены до интеграции и не заменяют повторную оценку текущего API.
 
+## Быстрая проверка main без весов
+
+Из корня репозитория при работающем Docker выполните команды в PowerShell. Для этой проверки выберите свободный локальный порт.
+
+```powershell
+$env:PII_HOST_PORT='8020'
+$env:PII_DETECTOR_MODE='regex'
+$env:PII_LINKER_MODE='bypass'
+$env:PII_LINKER_FALLBACK='error'
+$env:PII_DOCKER_TARGET='runtime'
+$env:PII_RISK_POLICY='/app/configs/runtime-risk-policy.json'
+docker compose -p pii-mvp -f compose.runtime.yaml up --build -d --wait --wait-timeout 240
+python -X utf8 tools/smoke_service.py --base-url http://127.0.0.1:8020 --expect-adapter
+docker compose -p pii-mvp -f compose.runtime.yaml down
+```
+
+Ожидается `coverage_complete=false`. Этот сценарий проверяет регулярные выражения, порядок, повтор запроса и первый алерт. Для проверки владельцев используйте [запуск с профилями](docs/api/profile-runtime.md). Инструкцию для агента можно открыть напрямую в [SKILL.md](skills/session-pii-mvp/SKILL.md).
+
+## Данные и результаты после MVP
+
+- [Датасет на Hugging Face](https://huggingface.co/datasets/tanellD/session-pii-dataset) — укажите `diverse_v2` для основной выборки и `workshops_v2` для длинных диалогов. Без имени конфигурации загрузится архивный `sessions`. [Пример загрузки и проверки](docs/data/huggingface-release.md).
+- [Чекпоинт после MVP](deliverables/03-improvements-2026-12-15/README.md) · [Сравнение линкеров](docs/experiments/2026-12-17-final-linker-v2.md) · [Проверка Docker и API](docs/experiments/2026-12-17-profile-http.md).
+- [Черновик статьи для Хабра](docs/project/drafts/habr-session-pii.md) и [ошибка разделения двух владельцев](docs/insights/2026-12-17-profile-owners.md).
+
 ## Релиз MVP
 
 [Релиз MVP](https://github.com/TanellD/session-pii-detector/releases/tag/v0.1.0-mvp) · [Презентация и источники метрик](deliverables/03-mvp-2026-12-04-v5/README.md) · [Запуск и выбор режима](docs/api/mvp-current.md)
@@ -32,7 +56,7 @@ Invoke-RestMethod http://127.0.0.1:8020/readyz
 python -X utf8 tools/smoke_service.py --base-url http://127.0.0.1:8020 --expect-adapter
 ```
 
-Если checkout уже есть, выполняйте команды начиная с переменных окружения из его корня. Python 3.11+ нужен для smoke. Swagger: http://127.0.0.1:8020/docs. На Linux/macOS задавайте переменные через `export`.
+Этот блок команд предназначен для тега `v0.1.0-mvp`. В main используйте блок быстрой проверки выше. Python 3.11+ нужен для smoke. Swagger: http://127.0.0.1:8020/docs. На Linux/macOS задавайте переменные через `export`.
 
 Это проверка API, состояния и regex без внешних API; полнота анализа ограничена. Для GLiNER, Gemma и GigaChat нужны отдельные настройки по [актуальной инструкции](docs/api/mvp-current.md). После проверки остановите свой экземпляр: `docker compose -p pii-mvp down`. Перезапуск теряет сессии.
 
@@ -54,11 +78,9 @@ python -X utf8 tools/smoke_service.py --base-url http://127.0.0.1:8020 --expect-
 
 ## Следующие шаги
 
-- [Завершить выбор линкера](https://github.com/TanellD/session-pii-detector/issues/56).
-- [Подготовить и согласовать статью](https://github.com/TanellD/session-pii-detector/issues/57).
-- [Измерить устойчивую нагрузку полного сервиса на мощном стенде](https://github.com/TanellD/session-pii-detector/issues/58).
-
-Независимое ревью разметки и оставшиеся вопросы исследования сохраняются в открытых задачах; завершение MVP не означает их закрытия.
+- [Согласовать черновик статьи с ментором](https://github.com/TanellD/session-pii-detector/issues/57).
+- Независимо проверить разметку и повторно измерить качество текущей сборки на новых сессиях.
+- Для оценки длительной нагрузки проверить очередь при фиксированной интенсивности входящих запросов.
 
 ## Данные, ключи и лицензии
 

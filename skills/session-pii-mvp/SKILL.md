@@ -40,22 +40,52 @@ python tools/smoke_service.py --help
 | Проверить API, порядок и retry | Scaffold / stub | Сущности могут быть пустыми, анализ неполный |
 | Быстрая проверка извлечения без модели | Regex + bypass, runtime v2 | Неполное NER и неизвестные владельцы |
 | Проверить модель извлечения | GLiNER + regex + bypass | Качество линковки не проверяется |
-| Проверить сессионный путь с модельным линкером | GLiNER + regex + Gemma | Нужны подготовленные веса и доступ к API |
+| Полный локальный сервис | GLiNER + regex + GLiNER 2.5 с профилями | Нужны том NER, база GLiNER 2.5 и комплект head_profile |
+| Проверить внешний линкер | GLiNER + regex + Gemma | Нужны подготовленные веса и доступ к API |
 
-Для обычной просьбы запустить локальный MVP начни с бесплатного режима без внешнего линкера, если другой режим не указан. Если задача требует платный API, используй только уже согласованный объём; при отсутствии такого согласования сначала подготовь режим и выясни допустимый объём вызовов. Не создавай GPU-ресурсы ради локальной проверки.
+Для запуска по умолчанию на актуальном main используй локальный профильный режим из раздела ниже. Для быстрой проверки без весов используй regex + bypass. Если моделей нет, сообщи об этом и проверь облегчённый режим отдельно. Если задача требует платный API, используй только уже согласованный объём; при отсутствии такого согласования сначала подготовь режим и выясни допустимый объём вызовов. Не создавай GPU-ресурсы ради локальной проверки.
 
-## Запуск без внешнего API
+## Выбор локального запуска
 
 Сначала проверь `docker version` и `docker compose version`. Если сервис уже работает на нужном порту, проверь его режим через health/readiness, прежде чем создавать второй экземпляр. При занятом порту выбери свободный и сообщи его; не останавливай неизвестный процесс.
 
-Для runtime v2:
+В PowerShell задай свободный порт, отдельное имя проекта и запомни адрес для всех последующих проверок. В новом checkout основной Compose фиксирует `gliner + profile` независимо от переменных `PII_DETECTOR_MODE` и `PII_LINKER_MODE`. Для старого runtime v2 без файла `compose.runtime.yaml` оставлен прежний путь.
 
 ```powershell
 $env:PII_HOST_PORT='8020'
+$project='pii-mvp'
+$mvpBase="http://127.0.0.1:$env:PII_HOST_PORT"
+$runtimeFile=if (Test-Path compose.runtime.yaml) { 'compose.runtime.yaml' } else { 'compose.yaml' }
+```
+
+### Полный локальный режим
+
+Проверь [инструкцию по моделям](../../docs/api/profile-runtime.md), наличие внешнего тома NER, базы и комплекта весов. Для checkout без весов укажи абсолютные пути к ним через `PII_GLINER25_HOST` и `PII_BUNDLE_HOST`. Для нестандартного тома укажи `PII_MODEL_VOLUME`. Не считай пустой каталог комплектом весов. Избегай вывода ключей из Compose.
+
+```powershell
+$files=@('-f','compose.yaml')
+docker compose -p $project @files up --build -d --wait --wait-timeout 600
+if ($LASTEXITCODE -ne 0) { throw 'Compose failed' }
+$ready=Invoke-RestMethod "$mvpBase/readyz"
+if ($ready.mode -ne 'gliner' -or $ready.linker_mode -ne 'profile' -or $ready.policy_version -ne 'joint-owner-v1') { throw 'Unexpected profile runtime' }
+python -X utf8 tools/smoke_profile.py --url $mvpBase
+if ($LASTEXITCODE -ne 0) { throw 'Profile check failed' }
+```
+
+При наличии актуального образа для этой ревизии можно заменить `--build` на `--no-build`. Для проверки владельцев есть `python -X utf8 tools/smoke_profile.py --url $mvpBase --example`. Не делай вывод о правильности линковки только по тревоге. После проверки переходи к диагностике и завершению, запускать облегчённый режим следом не нужно.
+
+### Быстрая проверка без весов
+
+```powershell
+$files=@('-f',$runtimeFile)
+$env:PII_DOCKER_TARGET='runtime'
+$env:PII_ADAPTER_REVISION='v2'
+$env:PII_RISK_POLICY='/app/configs/runtime-risk-policy.json'
 $env:PII_LINKER_MODE='bypass'
 $env:PII_LINKER_FALLBACK='error'
 $env:PII_DETECTOR_MODE='regex'
-docker compose -p pii-mvp up --build -d --wait --wait-timeout 240
+docker compose -p $project @files up --build -d --wait --wait-timeout 240
+if ($LASTEXITCODE -ne 0) { throw 'Compose failed' }
 ```
 
 Для старого каркаса та же команда Compose запускает только поддерживаемый им режим; переменные v2 не превращают scaffold в regex-сервис. Если нужен только API smoke, это допустимый результат с явно указанным ограничением.
@@ -65,19 +95,25 @@ docker compose -p pii-mvp up --build -d --wait --wait-timeout 240
 Если Docker недоступен, используй отдельное Python-окружение. Версию Python сверь с Dockerfile и зависимостями выбранной ревизии; не обновляй глобальное окружение:
 
 ```powershell
+$env:PII_DETECTOR_MODE='regex'
+$env:PII_LINKER_MODE='bypass'
+$env:PII_LINKER_FALLBACK='error'
+$env:PII_RISK_POLICY=(Resolve-Path configs/runtime-risk-policy.json).Path
 python -m venv .venv-service
 .venv-service/Scripts/python.exe -m pip install -r requirements-service-test.txt
-.venv-service/Scripts/python.exe -m uvicorn session_pii.app:app --app-dir src --host 127.0.0.1 --port 8020 --workers 1 --no-access-log
+.venv-service/Scripts/python.exe -m uvicorn session_pii.app:app --app-dir src --host 127.0.0.1 --port $env:PII_HOST_PORT --workers 1 --no-access-log
 ```
 
 Последняя команда занимает терминал. При запуске агентом сохрани ID процесса/сессии; при `Start-Process` на Windows используй скрытое окно. На Linux используй `.venv-service/bin/python`. Наличие зависимостей API не означает наличие GLiNER или весов.
 
-## Проверка готовности и API
+## Проверка готовности и API для regex + bypass
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8020/healthz
-Invoke-RestMethod http://127.0.0.1:8020/readyz
-python tools/smoke_service.py --base-url http://127.0.0.1:8020
+Invoke-RestMethod "$mvpBase/healthz"
+$ready=Invoke-RestMethod "$mvpBase/readyz"
+if ($ready.mode -ne 'regex' -or $ready.linker_mode -ne 'bypass') { throw 'Unexpected runtime' }
+python -X utf8 tools/smoke_service.py --base-url $mvpBase --expect-adapter
+if ($LASTEXITCODE -ne 0) { throw 'API check failed' }
 ```
 
 `/readyz` вызывай только в поддерживающей его версии. `/healthz` подтверждает живой процесс; readiness подтверждает готовность выбранного режима, а не полноту анализа. Swagger: `http://127.0.0.1:8020/docs`.
@@ -87,7 +123,6 @@ Smoke проверяет создание сессии, анализ, точны
 Для ручной синтетической демонстрации используй отдельную сессию:
 
 ```powershell
-$mvpBase='http://127.0.0.1:8020'
 $mvpId='synthetic-demo-'+[guid]::NewGuid().ToString('N')
 $mvpSession=Invoke-RestMethod -Method Post -Uri "$mvpBase/v1/sessions" -ContentType application/json -Body (@{session_id=$mvpId}|ConvertTo-Json)
 $mvpRequest=@{
@@ -113,12 +148,15 @@ $mvpResult
 После подготовки внешнего volume из документации:
 
 ```powershell
-docker compose -p pii-mvp -f compose.yaml -f compose.gliner.yaml up --build -d --wait --wait-timeout 240
+$files=@('-f',$runtimeFile,'-f','compose.gliner.yaml')
+$env:PII_LINKER_MODE='bypass'
+$env:PII_RISK_POLICY='/app/configs/runtime-risk-policy.json'
+docker compose -p $project @files up --build -d --wait --wait-timeout 240
 ```
 
 Сохраняй оба `-f` при дальнейших командах. Проверь фактический `mode=gliner` и smoke с `--expect-adapter`. Старт v2 включает штатный прогрев; для измерений указывай это условие.
 
-**Gemma.** Проверь `configs/linker-gemma-baseline.json`, поддерживаемые настройки в `src/session_pii/linker_runtime.py` и документацию API. Runtime v2 использует `RADEON_API_KEY`; не подставляй HF/Runpod-ключ вместо него. Ключ хранится только в игнорируемом `.env` и передаётся предусмотренным Compose способом. Не выводи `.env`, `docker inspect` с окружением или развёрнутый `docker compose config`, где может оказаться ключ.
+**Gemma.** Проверь `configs/linker-gemma-baseline.json`, поддерживаемые настройки в `src/session_pii/linker_runtime.py` и документацию API. Runtime v2 использует `RADEON_API_KEY`; выбирай базовый файл из `$runtimeFile` и нужные overlay. Не подставляй HF/Runpod-ключ вместо него. Ключ хранится только в игнорируемом `.env` и передаётся предусмотренным Compose способом. Не выводи `.env`, `docker inspect` с окружением или развёрнутый `docker compose config`, где может оказаться ключ.
 
 Для воспроизведения зафиксированной политики Gemma используй `configs/runtime-risk-gemma-validation-joint.json`, GigaChat array-v3 — `configs/runtime-risk-gigachat-validation-joint.json`; источник проверяется `python tools/export_mvp_risk_policies.py --check`. Оба файла включены в образ. `runtime-risk-tuned-validation.json` является историческим предварительным кандидатом. Стандартная политика сохраняется, если пользователь не выбрал другую конфигурацию.
 
@@ -152,8 +190,8 @@ Unit-тесты с подставными компонентами не заме
 | HTTP 502 | Компонент, формат ответа или timeout линкера; состояние не должно коммититься |
 | Неполное coverage | Реальный режим, отсутствующий компонент, bypass/fallback; не скрывай причину |
 
-Диагностика своего Compose-проекта: `docker compose -p pii-mvp ps` и `docker compose -p pii-mvp logs --tail 80 pii-service` с теми же overlay. Прежде чем передавать логи в ответ, убедись, что в них нет секретов или исходного текста пользователя. На повторяющейся ошибке конфигурации исправь причину; не запускай бесконечные пересборки и сетевые retry.
+Сохраняй массив `$files` выбранного режима. Диагностика своего Compose-проекта — `docker compose -p $project @files ps` и `docker compose -p $project @files logs --tail 80 pii-service` с теми же overlay. Прежде чем передавать логи в ответ, убедись, что в них нет секретов или исходного текста пользователя. На повторяющейся ошибке конфигурации исправь причину; не запускай бесконечные пересборки и сетевые retry.
 
-Если просили запустить сервис, оставь проверенный процесс работающим и дай адрес. Если запускался временный экземпляр только для теста, останови именно его после проверки. Команда `docker compose -p pii-mvp down` относится только к проекту, созданному этим запуском; не используй `down -v` и не удаляй общие веса/volumes.
+Если просили запустить сервис, оставь проверенный процесс работающим и дай адрес. Если запускался временный экземпляр только для теста, останови именно его после проверки. Команда `docker compose -p $project @files down` относится только к проекту, созданному этим запуском; не используй `down -v` и не удаляй общие веса/volumes.
 
 В результате укажи checkout/commit, выбранные детектор и линкер, политику риска, URL, итог smoke/тестов и фактическую полноту. При измерениях добавь условия и путь к артефактам. Если блокирует Docker, веса или ключ, назови конкретную причину и выполни доступные независимые проверки; не объявляй полный сервис успешно запущенным.

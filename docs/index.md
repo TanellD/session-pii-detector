@@ -4,6 +4,8 @@
 
 ## После MVP
 
+- [Данные для обучения и проверки переноса](data/huggingface-release.md)
+- [Проверка интеграции и ограничений линковки](experiments/2026-12-17-profile-http.md)
 - [Запуск сервиса с GLiNER 2.5 и профилями](api/profile-runtime.md)
 
 - [Чекпоинт, презентация и команды проверки](../deliverables/03-improvements-2026-12-15/README.md)
@@ -12,7 +14,7 @@
 
 ## Запуск и устройство MVP
 
-- [Актуальный запуск: режимы, политики и ограничения](api/mvp-current.md).
+- [Режимы совместимости MVP, политики и ограничения](api/mvp-current.md).
 - [Docker runtime v2: API, модели и тайминги](api/docker-service-v2.md).
 - [Skill запуска и тестирования](../skills/session-pii-mvp/SKILL.md).
 - [Релиз MVP](https://github.com/TanellD/session-pii-detector/releases/tag/v0.1.0-mvp).
@@ -49,7 +51,7 @@
 
 ### Каталог исследований и предыдущих этапов
 
-- [Актуальный запуск MVP: режимы, политики Gemma/GigaChat и ограничения](api/mvp-current.md)
+- [Проверка команд скилла и выбор Compose](insights/2026-12-17-skill-compose.md).
 
 - [Финальная презентация MVP: PDF, PowerPoint, метрики и заметки](../deliverables/03-mvp-2026-12-04-v5/README.md)
 - [Skill: запуск и тестирование MVP](../skills/session-pii-mvp/SKILL.md)
