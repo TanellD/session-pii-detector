@@ -1,6 +1,26 @@
-# Датасет на Hugging Face: выпуск и воспроизведение
+# Датасет на Hugging Face
 
-Текущий публичный выпуск: [tanellD/session-pii-dataset](https://huggingface.co/datasets/tanellD/session-pii-dataset), `session-benchmark-2400-v5`, лицензия CC BY 4.0. Датасет опубликован отдельно от релиза кода; обновление документации сервиса не меняет данные HF.
+[Публичный выпуск](https://huggingface.co/datasets/tanellD/session-pii-dataset/tree/3c2bc6121bf78d84bd1582b27732bd21f3a858d4) под лицензией CC BY 4.0. Для новых экспериментов указывайте конфигурацию явно.
+
+```python
+from datasets import load_dataset
+
+repo = "tanellD/session-pii-dataset"
+revision = "3c2bc6121bf78d84bd1582b27732bd21f3a858d4"
+main = load_dataset(repo, "diverse_v2", revision=revision, token=False)
+long_test = load_dataset(repo, "workshops_v2", split="test", revision=revision, token=False)
+print(main.num_rows, len(long_test))
+```
+
+Команда выше возвращает 2160 обучающих, 720 валидационных и 720 тестовых сессий Diverse v2. Отдельно доступны 192 длинные сессии Workshops v2. Параметры выбирайте на validation. На Workshops проверяйте перенос без повторной настройки. Free200 в публичный выпуск не входит. Все диалоги синтетические, разработчики видели тестовые примеры, независимое ревью не завершено.
+
+Вход сервиса — доступный префикс `messages`. Владельцы в `entities[].owner_ids`, целевой момент `expected_first_alert` и другие метки предназначены для оценки. Для обратной совместимости без имени конфигурации загружается прежняя `sessions`. Доступны [проверка загрузки и пояснение форматов](../insights/2026-12-17-hf-jsonl.md).
+
+## Подготовка файлов v2 без публикации
+
+В окружении из `tools/requirements-hf.lock.txt` запустите `python -X utf8 tools/prepare_hf_diverse_v2.py`. Скрипт читает локальные каталоги `session-diverse-3600-v2`, `session-workshops-192-v2` и README из `session-benchmark-2400-v5-hf-corrected` под `data/releases`. Базовый путь можно изменить через `--releases`. Результат в `data/releases/hf-diverse-v2-publish` можно перенести через `--output`. Проверяются манифесты, согласованность разметки и равенство JSONL и Parquet. Команда не отправляет файлы в Hub.
+
+## Архивная инструкция для session-benchmark-2400-v5
 
 Ниже сохранён порядок подготовки и повторной сборки. Имена `draft`, `final` и `corrected` обозначают локальные этапы выпуска, а не разные актуальные публичные датасеты. Независимое человеческое ревью не завершено; публикация не означает его прохождения.
 
